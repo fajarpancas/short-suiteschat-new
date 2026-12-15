@@ -1,5 +1,19 @@
 # suiteschat-tutorial-video
 
+> ## Choose the opening first: problem or direct
+>
+> The agent asks this once before planning (it is optional). Both styles share the same logo intro, camera, audio and outro.
+>
+> | | **Problem opening** | **Direct opening** (default) |
+> |---|---|---|
+> | Starts with | conversation list, rows flying in, red "THE PROBLEM" caption | the real app screen with a `NEW` caption and "Meet the new <feature>." |
+> | You provide | a one or two sentence problem | nothing extra |
+> | Use when | the feature fixes a pain people recognise | the feature is new and its result is visible on screen |
+> | First 10 s | [![Problem opening](docs/preview-problem-opening.gif)](docs/preview.mp4) | [![Direct opening](docs/preview-direct-opening.gif)](docs/preview-direct.mp4) |
+> | Full video | [`docs/preview.mp4`](docs/preview.mp4) (Reply Templates, 98 s) | [`docs/preview-direct.mp4`](docs/preview-direct.mp4) (Home Screen widget, 60 s) |
+>
+> Direct opening example files and recipe: [`templates/examples/widget-v5/`](templates/examples/widget-v5/NOTES.md), [reference.md "Opening styles"](reference.md).
+
 An agent skill (Cursor) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
 
 - 60fps, vertical 1080x1920, any length (the video is as long as its steps and narration need)

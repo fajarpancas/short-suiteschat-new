@@ -5,6 +5,11 @@ description: Builds a polished 60fps vertical (1080x1920) SuitesChat feature tut
 
 # SuitesChat tutorial video
 
+> **Ask the opening style first (optional): problem or direct.**
+> - **Problem opening:** conversation list + red "THE PROBLEM" caption. Example video `docs/preview.mp4` (opening: `docs/preview-problem-opening.gif`).
+> - **Direct opening (default):** the real app screen with a `NEW` caption and "Meet the new <feature>.", no problem beat. Example video `docs/preview-direct.mp4` (opening: `docs/preview-direct-opening.gif`), files in `templates/examples/widget-v5/`.
+> Details in step 1 and reference.md "Opening styles".
+
 Reference result: the "how to reply with `/`" video. Everything it uses is bundled here, and the pipeline was verified to regenerate that video's timeline and `index.html` byte-for-byte.
 
 **What a new video needs from the user:** the feature + the steps to show, and a simulator that is booted, logged in, with the app installed and the right demo data. Also ask once whether to open with a problem (see "Opening style" in step 1). Everything else is automated below.
