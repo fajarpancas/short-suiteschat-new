@@ -64,7 +64,7 @@ def wt(lid, prefix, nth=0):
     raise KeyError((lid, prefix, nth))
 
 
-RED, BLUE, YEL, GRN = '#FF4D6A', '#6DB3FF', '#FFC857', '#5FE3A1'
+RED, BLUE, YEL, GRN = '#FFFFFF', '#FFFFFF', '#FFC857', '#C4FFDF'   # accents on the red background
 # first, last, kicker, accent, text, fx, fy, zoom, spot(x,y,w,h[,'round']) | None
 GROUPS = [
     ('list', None, 'THE PROBLEM', RED, 'Same questions. Every single day.', 0.5, 0.5, 1.12, None),
@@ -122,6 +122,19 @@ def ease(name, p):
     raise ValueError(name)
 
 
+MIN_TOP = 262   # phone top edge never above this for small zooms (caption band: kicker + up to 2 lines of title)
+TOP_FIT, TOP_MAX = 270, 340   # phone top is pulled up to TOP_FIT when it would sit lower than TOP_MAX (no empty red gap)
+ZMIN, NO_BUMP = 1.1, set()   # smallest zoom for normal steps; NO_BUMP = steps that must stay at their zoom
+try:   # caption aligns with the VISIBLE logo: its top edge = logo's top, its left padding = logo's right padding
+    from PIL import Image as _I0
+    _im0 = _I0.open(f'{D}/hf/assets/mark.png').convert('RGBA')
+    _bb = _im0.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    IC_PAD = round(1080 - (IC_L + IC_W * _bb[2] / _im0.size[0])) - 2
+    CAP_TOP = round(IC_T + IC_W * _bb[1] / _im0.size[0]) - 5
+except Exception:
+    IC_PAD, CAP_TOP = 53, 50
+
+
 def state_for(z, fx, fy, ay=None):
     ay = 1125 - 150 * (z - 1) if ay is None else ay
     return dict(x=round(540 - VL - z * fx * VW, 1), y=round(ay - VT - z * fy * VH, 1), s=z)
@@ -129,11 +142,62 @@ def state_for(z, fx, fy, ay=None):
 
 PUSH = {'title': 1.68, 'desc': 1.68, 'code': 1.68, 'msg_start': 1.46}
 push_info = {}
+push_top = {}
 NEUTRAL = dict(x=0.0, y=0.0, s=1.0)
 cam = []  # (t0, t1, from, to, ease)
 
+def fit_target(g, target):
+    """place the phone: top edge below the caption band, but never far below it (uses the screen)"""
+    top = VT + target['y']
+    ay_g = g[9] if len(g) > 9 else None
+    ay_def = ay_g if ay_g is not None else 1125 - 150 * (g[7] - 1)
+    zp = PUSH.get(g[0])
+    if zp:   # slow push-in groups keep their anchor logic; only pull a low phone up, keeping the push end below the band when possible
+        if top > TOP_MAX:
+            drop = top - (VT + state_for(zp, g[5], g[6], ay_g)['y'])
+            new_top = max(TOP_FIT, MIN_TOP + drop)
+            ay0 = ay_def + (new_top - top)
+            return state_for(g[7], g[5], g[6], ay0), ay0
+        return target, ay_g
+    if g[7] < 1.25 or top > TOP_MAX:
+        z1 = g[7] if g[0] in NO_BUMP else max(g[7], ZMIN)   # small zooms are enlarged a little to use the screen width
+        sp = g[8] if len(g) > 8 else None
+        if z1 != g[7] and sp and TOP_FIT + z1 * (sp[1] + sp[3]) * VH > 1620:   # highlight must stay above the subtitles
+            z1 = g[7]
+        ay0 = TOP_FIT + z1 * g[6] * VH
+        return state_for(z1, g[5], g[6], ay0), ay0
+    return target, ay_g
+
+
+def clamp_x(st, m=46):
+    """no hollow red strip beside the phone: keep it inside the margins, or covering the full width when zoomed"""
+    w = st['s'] * VW
+    left = VL + st['x']
+    lo, hi = (m, 1080 - m - w) if w <= 1080 - 2 * m else (1080 - m - w, m)
+    left = min(max(left, lo), hi)
+    return dict(x=round(left - VL, 1), y=st['y'], s=st['s'])
+
+
+BOT_MIN = 1740   # phone bottom edge never ends above this (no empty red strip under the phone; the subtitle sits there)
+
+
+def fit_bottom(g, st):
+    """zoomed steps whose phone ends too high are moved down, as far as the highlight stays above the subtitles"""
+    if PUSH.get(g[0]):
+        return st
+    bottom = VT + st['y'] + st['s'] * VH
+    if bottom >= BOT_MIN:
+        return st
+    room = 1500 - (VT + st['y'] + g[6] * st['s'] * VH)          # focus point stays above the subtitles
+    sp = g[8] if len(g) > 8 else None
+    if sp:
+        room = min(room, 1620 - (VT + st['y'] + st['s'] * (sp[1] + sp[3]) * VH))   # highlight too
+    d = max(0.0, min(BOT_MIN - bottom, room))
+    return dict(x=st['x'], y=round(st['y'] + d, 1), s=st['s'])
+
+
 g0 = GROUPS[0]
-init = state_for(g0[7], g0[5], g0[6])
+init = fit_bottom(g0, clamp_x(fit_target(g0, state_for(g0[7], g0[5], g0[6]))[0]))
 cur, cur_fy = init, g0[6]
 
 c0 = seg['freeze_card']['start']
@@ -146,6 +210,8 @@ for i, g in enumerate(GROUPS):
         continue
     s0, s1 = span(g[0], g[1])
     target = state_for(g[7], g[5], g[6], g[9] if len(g) > 9 else None)
+    target, ay_used = fit_target(g, target)
+    target = fit_bottom(g, clamp_x(target))
     group_final[i] = target
     if not card_done and s0 > c0:
         cam.append((round(c0 + 0.1, 3), round(c0 + 0.8, 3), cur, NEUTRAL, 'power2.inOut'))
@@ -160,11 +226,12 @@ for i, g in enumerate(GROUPS):
     cur, cur_fy = target, g[6]
     if g[0] in PUSH:  # slow push-in while the field is being explained
         z_end = PUSH[g[0]]
-        end_st = state_for(z_end, g[5], g[6], g[9])
+        end_st = clamp_x(state_for(z_end, g[5], g[6], ay_used))
         pa = round(cam[-1][1] + 0.15, 3)
         pb = round(pa + 0.9, 3)
         cam.append((pa, pb, target, end_st, 'power2.inOut'))
         push_info[i] = (pa, pb, round(z_end / g[7], 4))
+        push_top[i] = VT + end_st['y']
         cur = end_st
 
 
@@ -200,6 +267,11 @@ for i, (a, b, kicker, accent, text, fx, fy, z, spot) in [(i, g[:9]) for i, g in 
     tw.append(f'tl.from("#cap-{i} .kick",{{y:20,opacity:0,duration:0.35,ease:"power3.out"}},{s0 + 0.05:.3f});')
     tw.append(f'tl.from("#cap-{i} .txt",{{y:34,opacity:0,duration:0.5,ease:"power3.out"}},{s0 + 0.12:.3f});')
     tw.append(f'tl.to("#cap-{i}",{{opacity:0,duration:0.2,ease:"power1.in"}},{s1 - 0.22:.3f});')
+    # solid red band behind the caption only while the zoomed phone fills the top of the screen
+    _v0 = 1 if VT + group_final[i]["y"] < MIN_TOP - 1 else 0
+    tw.append(f'tl.to("#scrim",{{opacity:{_v0},duration:0.45,ease:"power1.inOut"}},{s0:.3f});')
+    if i in push_info and not _v0 and push_top[i] < MIN_TOP - 1:   # slow push-in lifts the phone into the caption band
+        tw.append(f'tl.to("#scrim",{{opacity:1,duration:{round(push_info[i][1] - push_info[i][0], 3)},ease:"none"}},{push_info[i][0]:.3f});')
 
 cam_js = ['tl.set("#master,#bezel,#cutlayer",{x:0,y:0,scale:1,transformOrigin:"0 0"},0);']
 for (a, b, f, to, e) in cam:
@@ -483,7 +555,9 @@ for n_, (src_, a_, b_, rate_) in enumerate(TYPING):
 t_fill0 = round(wt('18_end', 'tap') - 0.25, 3)
 t_fill1 = round(t_fill0 + 0.95, 3)
 SPLASH_S = 126 / 60
-END = round(t_fill1 + SPLASH_S + 0.35, 2)   # end right after the splash animation settles (no long silent hold)
+LG_FLY0, LG_FLY_D = round(t_fill0 + 0.15, 3), 1.0      # logo flies from the top-right to the centre
+LG_WRD0, LG_WRD_D = round(LG_FLY0 + LG_FLY_D - 0.1, 3), 0.9   # wordmark opens, symbol slides left
+END = round(LG_WRD0 + LG_WRD_D + 1.6, 2)   # end shortly after the lockup settles
 off = round(t_fill1 * 60)
 HAS_SPLASH = os.path.exists(f'{D}/splash.json')   # no splash.json (custom brand) -> simple outro: flood + logo lockup
 if HAS_SPLASH:
@@ -565,6 +639,8 @@ if BGM_VOL > 0 and os.path.exists(f'{D}/hf/assets/bgm.mp3'):
                     '-af', f'afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.0, BGM_LEN - 2.7):.2f}:d=2.7',
                     '-c:a', 'libmp3lame', '-b:a', '160k', f'{D}/hf/assets/bgm_fit.mp3'], check=True)
     audio_html.append(f'<audio id="bgm" src="assets/bgm_fit.mp3" data-start="{BGM_START}" data-duration="{BGM_LEN}" data-track-index="12" data-volume="{BGM_VOL}"></audio>')
+audio_html.append(f'<audio id="sfx-fly2" src="assets/sfx_fly.mp3" data-start="{LG_FLY0:.2f}" data-duration="0.6" data-track-index="15" data-volume="0.5"></audio>')
+audio_html.append(f'<audio id="sfx-logo2" src="assets/sfx_logo.mp3" data-start="{LG_WRD0:.2f}" data-duration="2.48" data-track-index="16" data-volume="0.35"></audio>')
 audio_html.append(f'<audio id="sfx-fly" src="assets/sfx_fly.mp3" data-start="{FLY0:.2f}" data-duration="0.6" data-track-index="14" data-volume="0.4"></audio>')
 open_js = chr(10).join([
     'tl.set("#brand",{opacity:0},0);',
@@ -625,7 +701,7 @@ cut_js.append(f'tl.set("#cl-lclip",{{display:"none"}},{t_land + 0.5:.3f});')
 e1 = END
 nl = '\n      '
 
-if HAS_SPLASH:
+if False:   # lottie splash replaced by the logo fly-in
     splash_init = (
         'window.__hfLottie = window.__hfLottie || [];\n'
         '      window.__hfLottie.push(lottie.loadAnimation({ container: document.getElementById("splash"), renderer: "svg", loop: false, autoplay: false,\n'
@@ -637,13 +713,11 @@ if HAS_SPLASH:
                       '        <p id="end-p">Reply Templates in SuitesChat</p>')
     end_card_js = (f'tl.from("#end-slash",{{scale:0.5,rotate:-12,opacity:0,duration:0.6,ease:"back.out(1.8)"}},{round(e0 + 0.2, 3)});\n'
                    f'      tl.from("#end-h",{{y:40,opacity:0,duration:0.5,ease:"power3.out"}},{round(e0 + 0.5, 3)});\n'
-                   f'      tl.from("#end-p",{{y:30,opacity:0,duration:0.5,ease:"power3.out"}},{round(e0 + 0.75, 3)});')
-else:  # simple outro for a custom brand: the flood is followed by the logo lockup (white symbol + wordmark)
-    end_card_inner = (f'<div id="end-logo" style="position:absolute;z-index:2;left:{LOCK_L}px;top:{MARK_T}px;display:flex;align-items:center;opacity:0;">'
-                      f'<img src="assets/mark.png" style="width:{MARK_W}px;height:auto" alt="" />'
-                      f'<img src="assets/word.png" style="width:{WORD_W}px;height:{WORD_H}px;max-width:none" alt="" /></div>')
-    end_card_js = (f'tl.fromTo("#end-logo",{{opacity:0,scale:0.86,y:30,transformOrigin:"50% 50%"}},'
-                   f'{{opacity:1,scale:1,y:0,duration:0.7,ease:"power3.out",immediateRender:false}},{round(t_fill1 - 0.05, 3)});')
+                   f'      tl.from("#end-p",{{y:30,opacity:0,duration:0.5,ease:"power3.out"}},{round(e0 + 0.75, 3)});\n'
+                   f'      tl.fromTo("#end-slash,#end-h,#end-p",{{opacity:1,y:0}},{{opacity:0,y:-30,duration:0.4,ease:"power2.in",immediateRender:false}},{t_fill0});')
+else:  # custom brand: only the logo fly-in closes the video
+    end_card_inner = ''
+    end_card_js = ''
 html_doc = f'''<!doctype html>
 <html lang="en">
   <head>
@@ -652,15 +726,18 @@ html_doc = f'''<!doctype html>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
     <style>
-      :root {{ --ground:#05060A; --ink:#FFFFFF; --muted:#9AA6C4; --blue:#4096FF; --red:#FF0033;
-        --font: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }}
+      @font-face {{ font-family:"AppInter"; src:url("assets/fonts/Inter-400-20.ttf") format("truetype"); font-weight:300 450; }}
+      @font-face {{ font-family:"AppInter"; src:url("assets/fonts/Inter-500-24.ttf") format("truetype"); font-weight:451 550; }}
+      @font-face {{ font-family:"AppInter"; src:url("assets/fonts/Inter-600-20.ttf") format("truetype"); font-weight:551 900; }}
+      :root {{ --ground:{C_DARK}; --ink:#FFFFFF; --muted:rgba(255,255,255,.86); --blue:#4096FF; --red:#FF0033;
+        --font: "AppInter", -apple-system, sans-serif;
+        --mono: "AppInter", -apple-system, sans-serif; }}
       * {{ margin:0; padding:0; box-sizing:border-box; }}
       html, body {{ width:{W}px; height:{H}px; overflow:hidden; background:var(--ground); }}
       #root {{ position:relative; width:{W}px; height:{H}px; overflow:hidden; font-family:var(--font); color:var(--ink); }}
       .fill {{ position:absolute; inset:0; }}
-      #bg {{ background:radial-gradient(1200px 1000px at 6% -8%, rgba({C_RGB},.60), rgba({C_DEEP_RGB},.22) 45%, transparent 72%), radial-gradient(1000px 800px at 100% 100%, rgba({C_RGB},.24), transparent 70%), #05060A; }}
-      #glow {{ position:absolute; left:-200px; top:900px; width:700px; height:700px; border-radius:50%; background:radial-gradient(circle, rgba({C_RGB},.16), transparent 65%); }}
+      #bg {{ background:radial-gradient(1100px 1100px at 25% 22%, {C_LIGHT}, {C_MAIN} 52%, {C_DARK} 100%); }}
+      #glow {{ display:none; }}
       #master {{ position:absolute; z-index:1; left:{VL}px; top:{VT}px; width:{VW}px; height:{VH}px; border-radius:64px; object-fit:cover; }}
       #bezel {{ position:absolute; z-index:2; left:{VL}px; top:{VT}px; width:{VW}px; height:{VH}px; border-radius:64px; pointer-events:none;
         box-shadow:0 0 0 15px #0A0A0C, 0 0 0 17px #4A4B52, 0 0 0 19px #1B1C20, 0 40px 120px rgba(0,0,0,.6); }}
@@ -686,16 +763,20 @@ html_doc = f'''<!doctype html>
       #cutlayer .cp {{ position:absolute; display:none; border-radius:0; }}
       .spot {{ position:absolute; z-index:3; border:4px solid #fff; border-radius:30px; }}
       .brand {{ position:absolute; z-index:13; left:{IC_L}px; top:{IC_T}px; width:{IC_W}px; height:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,.45)); }}
-      #end-fill {{ position:absolute; z-index:0; left:{W // 2 - 1600}px; top:{960 - 1600}px; width:3200px; height:3200px; border-radius:50%; background:{C_MAIN}; }}
+      #end-fill {{ display:none; position:absolute; z-index:0; left:{W // 2 - 1600}px; top:{960 - 1600}px; width:3200px; height:3200px; border-radius:50%; background:{C_MAIN}; }}
+      #e-word {{ position:absolute; z-index:13; left:{WORD_L}px; top:{MARK_T}px; width:0; height:{WORD_H}px; overflow:hidden; opacity:0; }}
+      #e-word img {{ display:block; width:{WORD_W}px; height:{WORD_H}px; max-width:none; }}
+      #e-glow {{ position:absolute; z-index:9; left:{W//2-600}px; top:{LOCK_CY-600}px; width:1200px; height:1200px; border-radius:50%; opacity:0; pointer-events:none;
+        background:radial-gradient(circle, rgba(255,255,255,.22), rgba(255,255,255,.06) 45%, transparent 70%); }}
       #splash {{ position:absolute; z-index:9; left:0; top:0; width:{W}px; height:{H}px; pointer-events:none; }}
       .tap {{ position:absolute; z-index:4; width:{SZ}px; height:{SZ}px; border-radius:50%; opacity:0;
         background:radial-gradient(circle, rgba(255,255,255,.62), rgba(220,228,255,.34) 70%); border:3px solid rgba(255,255,255,.98);
         box-shadow:0 6px 24px rgba(0,0,0,.4); }}
       .ring {{ position:absolute; z-index:4; width:{SZ}px; height:{SZ}px; border-radius:50%; opacity:0; border:4px solid rgba(255,255,255,.9); }}
-      #scrim {{ position:absolute; left:0; top:0; width:{W}px; height:560px; z-index:5; background:linear-gradient(to bottom, rgba(5,6,10,.97) 0, rgba(5,6,10,.94) 400px, rgba(5,6,10,0) 560px); }}
-      .cap {{ z-index:6; position:absolute; left:80px; top:120px; width:920px; height:300px; }}
-      .kick {{ font-size:28px; font-weight:700; letter-spacing:.16em; margin-bottom:22px; }}
-      .txt {{ font-size:70px; line-height:1.07; font-weight:800; letter-spacing:-.02em; }}
+      #scrim {{ position:absolute; left:0; top:0; width:{W}px; height:340px; z-index:5; opacity:0; background:linear-gradient(to bottom, rgba(196,0,42,.98) 0, rgba(196,0,42,.96) 236px, rgba(196,0,42,0) 340px); }}
+      .cap {{ z-index:6; position:absolute; left:{IC_PAD}px; top:{CAP_TOP}px; width:{930 - IC_PAD - 40}px; height:200px; }}
+      .kick {{ font-size:22px; font-weight:600; letter-spacing:.16em; margin-bottom:14px; }}
+      .txt {{ font-size:54px; line-height:1.1; font-weight:600; letter-spacing:-.02em; }}
       .badge {{ z-index:7; position:absolute; right:84px; top:470px; padding:14px 30px; border-radius:999px; background:#FFC857; color:#1A1405;
         font-size:44px; font-weight:800; letter-spacing:-.01em; box-shadow:0 12px 40px rgba(0,0,0,.4); }}
       .sub {{ z-index:10; position:absolute; left:0; top:1660px; width:{W}px; height:150px; display:flex; align-items:center; justify-content:center; }}
@@ -706,10 +787,10 @@ html_doc = f'''<!doctype html>
       .card {{ z-index:8; position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 90px; }}
       .card .bgf {{ position:absolute; inset:0; z-index:0; }}
       .slash {{ position:relative; z-index:1; width:260px; height:260px; border-radius:72px; display:flex; align-items:center; justify-content:center;
-        background:linear-gradient(145deg,{C_SOFT},{C_MAIN}); font-size:190px; font-weight:800; line-height:1; box-shadow:0 30px 90px rgba({C_RGB},.5); }}
+        background:#FFFFFF; color:{C_MAIN}; font-size:190px; font-weight:800; line-height:1; box-shadow:0 30px 90px rgba(90,0,20,.45); }}
       .card h1 {{ position:relative; z-index:1; margin-top:70px; font-size:92px; line-height:1.04; font-weight:800; letter-spacing:-.03em; }}
       .card p {{ position:relative; z-index:1; margin-top:30px; font-size:44px; line-height:1.25; font-weight:500; color:var(--muted); }}
-      .card .k {{ position:relative; z-index:1; font-size:28px; letter-spacing:.2em; font-weight:700; margin-bottom:48px; color:{C_KICK}; }}
+      .card .k {{ position:relative; z-index:1; font-size:28px; letter-spacing:.2em; font-weight:700; margin-bottom:48px; color:rgba(255,255,255,.88); }}
 
       .xcard {{ z-index:8; position:absolute; left:40px; top:1150px; width:1000px; height:490px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 36px; text-align:center; border-radius:44px; box-shadow:0 24px 90px rgba(0,0,0,.55); }}
       .xbg {{ position:absolute; inset:0; z-index:0; border-radius:44px; border:2px solid rgba(109,179,255,.30); background:linear-gradient(180deg, rgba(16,26,52,.98), rgba(9,14,30,.98)); }}
@@ -766,7 +847,7 @@ html_doc = f'''<!doctype html>
       {nl.join(spots)}
       {nl.join(taps_html)}
       <div id="scrim"></div>
-      <img id="brand" class="brand" src="assets/mark_red.png" alt="SuitesChat" />
+      <img id="brand" class="brand" src="assets/mark.png" alt="SuitesChat" />
       {nl.join(caps)}
       {nl.join(badges)}
       {nl.join(xcards)}
@@ -774,7 +855,7 @@ html_doc = f'''<!doctype html>
       {nl.join(subs_html)}
 
       <section id="card-intro" class="clip card" data-start="{c0}" data-duration="{round(c1 - c0, 3)}" data-track-index="5">
-        <div class="bgf" id="card-intro-bg" style="background:radial-gradient(1200px 1000px at 15% 0%, rgba({C_RGB},.62), rgba({C_DEEP_RGB},.2) 48%, transparent 74%), radial-gradient(1000px 800px at 95% 100%, rgba({C_RGB},.26), transparent 70%), #05060A;"></div>
+        <div class="bgf" id="card-intro-bg" style="background:radial-gradient(1100px 1100px at 25% 22%, {C_LIGHT}, {C_MAIN} 52%, {C_DARK} 100%);"></div>
         <div class="k">NEW IN SUITESCHAT</div>
         <div class="slash" id="intro-slash">/</div>
         <h1 id="intro-h">Meet Reply Templates</h1>
@@ -782,9 +863,11 @@ html_doc = f'''<!doctype html>
       </section>
 
       <div id="splash"></div>
+      <div id="e-glow"></div>
+      <div id="e-word"><img src="assets/word.png" alt="" /></div>
       {open_html}
       <section id="card-end" class="clip card" data-start="{e0}" data-duration="{round(e1 - e0, 3)}" data-track-index="5">
-        <div class="bgf" id="card-end-bg" style="background:radial-gradient(1200px 1000px at 15% 0%, rgba({C_RGB},.62), rgba({C_DEEP_RGB},.2) 48%, transparent 74%), radial-gradient(1000px 800px at 95% 100%, rgba({C_RGB},.26), transparent 70%), #05060A;"></div>
+        <div class="bgf" id="card-end-bg" style="background:radial-gradient(1100px 1100px at 25% 22%, {C_LIGHT}, {C_MAIN} 52%, {C_DARK} 100%);"></div>
         <div id="end-fill"></div>
         {end_card_inner}
       </section>
@@ -803,8 +886,10 @@ html_doc = f'''<!doctype html>
       tl.from("#intro-h",{{y:40,opacity:0,duration:0.5,ease:"power3.out"}},{round(c0 + 0.45, 3)});
       tl.from("#intro-p",{{y:30,opacity:0,duration:0.5,ease:"power3.out"}},{round(c0 + 0.7, 3)});
       tl.to("#card-intro",{{y:-{H},duration:0.55,ease:"power3.inOut"}},{round(c1 - 0.55, 3)});
-      tl.from("#end-fill",{{scale:0,duration:{round(t_fill1 - t_fill0, 3)},ease:"power3.inOut"}},{t_fill0});
-      tl.to("#brand",{{opacity:0,duration:0.3,ease:"power1.in"}},{round(t_fill0 + 0.35, 3)});
+      tl.to("#brand",{{x:{-fx},y:{-fy},scale:{round(1 / fs, 4)},duration:{LG_FLY_D},ease:"power3.inOut"}},{LG_FLY0});
+      tl.to("#brand",{{x:{round(-fx + LOCK_SHIFT, 1)},duration:{LG_WRD_D},ease:"power3.inOut"}},{LG_WRD0});
+      tl.fromTo("#e-word",{{width:0,opacity:0}},{{width:{WORD_W},opacity:1,duration:{LG_WRD_D},ease:"power3.inOut"}},{LG_WRD0});
+      tl.fromTo("#e-glow",{{opacity:0,scale:0.6}},{{opacity:1,scale:1,duration:1.2,ease:"power2.out"}},{LG_FLY0 + 0.3});
       tl.from("#card-end-bg",{{opacity:0,duration:0.5,ease:"power1.out"}},{e0});
       {end_card_js}
       window.__timelines["main"] = tl;
@@ -816,3 +901,9 @@ html_doc = f'''<!doctype html>
 os.makedirs(f'{D}/hf/assets', exist_ok=True)
 open(f'{D}/hf/index.html', 'w').write(html_doc)
 print('ok', END, TOTAL, 'taps', used, 'spots', len(spots), 'cam tweens', len(cam))
+
+if os.environ.get('AUDIT'):   # AUDIT=1 python3 gen.py -> phone top edge per step must be >= MIN_TOP unless zoomed in
+    for i, g in enumerate(GROUPS):
+        t = group_final[i]
+        top = VT + t['y']
+        print(i, g[0], 'z', g[7], 'phone top %.0f left %.0f right %.0f bottom %.0f' % (top, VL + t['x'], VL + t['x'] + t['s'] * VW, top + t['s'] * VH), ('push-end top %.0f' % push_top[i]) if i in push_top else '', 'OK' if top >= MIN_TOP else 'RED BAND (zoomed: caption sits on the red band)', g[4])

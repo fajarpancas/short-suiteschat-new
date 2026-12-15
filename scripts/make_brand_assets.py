@@ -142,7 +142,7 @@ def main():
         print('outro: custom Lottie')
     elif os.path.exists(sp):
         shutil.move(sp, f'{a.work}/splash.suiteschat.json')
-        print('outro: simple (colour flood + logo lockup); SuitesChat splash moved to splash.suiteschat.json')
+        print('outro: logo fly-in only; SuitesChat splash moved to splash.suiteschat.json')
 
     c_main = col
     vals = dict(

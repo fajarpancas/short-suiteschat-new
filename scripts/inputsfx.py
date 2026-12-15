@@ -69,3 +69,22 @@ def make_typing(path, dur, rate=12.0, seed=1, min_keys=1):
         _add_key(buf, int(at * SR), rnd)
     _write_mp3(buf, path)
     return n
+
+
+def make_typing_runs(path, dur, runs, rate=12.0, seed=1):
+    """keyboard ticks ONLY inside `runs` (list of (start, end) seconds relative to the file start); silence elsewhere"""
+    rnd = random.Random(seed)
+    buf = [0.0] * int(SR * (dur + 0.06))
+    total = 0
+    for a, b in runs:
+        a, b = max(0.0, a), min(dur, b)
+        span = max(0.0, b - a)
+        n = max(1, round(span * rate))
+        step = span / n if n else 0
+        for k in range(n):
+            at = a + k * step + rnd.uniform(-0.25, 0.25) * step
+            at = max(0.0, min(dur - 0.01, at))
+            _add_key(buf, int(at * SR), rnd)
+            total += 1
+    _write_mp3(buf, path)
+    return total

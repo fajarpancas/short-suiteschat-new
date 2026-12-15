@@ -7,7 +7,7 @@ description: Builds a polished 60fps vertical (1080x1920) SuitesChat feature tut
 
 > **Ask the opening style first (optional): problem or direct.**
 > - **Problem opening:** conversation list + red "THE PROBLEM" caption. Example video `docs/preview.mp4` (opening: `docs/preview-problem-opening.gif`).
-> - **Direct opening (default):** the real app screen with a `NEW` caption and "Meet the new <feature>.", no problem beat. Example video `docs/preview-direct.mp4` (opening: `docs/preview-direct-opening.gif`), files in `templates/examples/widget-v5/`.
+> - **Direct opening (default):** the real app screen with a `NEW` caption and "Meet the new <feature>.", no problem beat. Example video `docs/preview-direct.mp4` (opening: `docs/preview-direct-opening.gif`), files in `templates/examples/widget-direct/`.
 > Details in step 1 and reference.md "Opening styles".
 
 Reference result: the "how to reply with `/`" video. Everything it uses is bundled here, and the pipeline was verified to regenerate that video's timeline and `index.html` byte-for-byte.
@@ -51,7 +51,7 @@ Write `narration.json` (`voice_id` `FGr8QGkaG37Ub1YI8tEG`, `eleven_multilingual_
 
 **Opening style (ask the user, it is optional).** Use `AskQuestion` once: "Open with a problem beat, or go direct?"
 - **Problem opening** (the Reply Templates video): after the logo intro, the conversation list with rows flying in and a red "THE PROBLEM" caption, then the steps. Pick it when the feature fixes a pain people recognise (typing the same reply again and again). The user then supplies the problem sentence.
-- **Direct opening** (the widget video `widget-tutorial-60fps-v5.mp4`, example in `templates/examples/widget-v5/`): logo intro, then the real app screen with a `NEW` caption and a first narration line "Meet the new <feature>." on the `home` segment, no problem beat. Then the steps on the real screen, a live result demo, a result end card, and the splash outro. Default to this when the user does not choose, or when the feature is a new capability whose result is visible on screen.
+- **Direct opening** (the widget video `widget-tutorial-60fps-v9.mp4`, example in `templates/examples/widget-direct/`): logo intro, then the real app screen with a `NEW` caption and a first narration line "Meet the new <feature>." on the `home` segment, no problem beat. Then the steps on the real screen, a live result demo, a result end card, and the logo fly-in outro. Default to this when the user does not choose, or when the feature is a new capability whose result is visible on screen.
 If the user wants a direct opening, do not write a problem line or `freeze_card`/problem-list segments; start `GROUPS` with `('home', None, 'NEW', BLUE, 'Meet the new <feature>', ...)`. Details: reference.md "Opening styles".
 
 ### 3. Record
@@ -80,7 +80,7 @@ $SK/scripts/build_all.sh               # master.mp4 + timeline.json -> cut-outs 
 cd $TUTORIAL_WORK/hf && npx --yes hyperframes@0.10.43 snapshot --at 4,12,30,60,90   # contact sheet; view it
 ```
 
-Check each highlight sits on the right element, captions match the voice, no overlapping tweens. If segments, narration or timings change, re-run `build_all.sh` (it re-copies a fresh master; a stale `hf/assets/master.mp4` once shifted every highlight).
+Run `AUDIT=1 python3 $TUTORIAL_WORK/gen.py` once: every step must say `OK` (phone top edge below the caption band, phone bottom at 1740 or lower, no hollow strips beside the phone; the script positions the camera automatically). Caption top/left padding follow the logo, do not move them. Check each highlight sits on the right element, captions match the voice, no overlapping tweens. If segments, narration or timings change, re-run `build_all.sh` (it re-copies a fresh master; a stale `hf/assets/master.mp4` once shifted every highlight).
 
 Quality checks before the final render (both are common failures):
 - **Highlights:** every spot rect must hug its element (PAD 14). Verify on a snapshot at the time each highlight is visible; if the rect is off by more than a few px, re-measure on the frame, do not guess.

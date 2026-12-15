@@ -8,6 +8,9 @@ os.makedirs(OUT, exist_ok=True)
 os.makedirs(f'{D}/cut', exist_ok=True)
 tl = json.load(open(f'{D}/timeline.json'))
 seg = {s['label']: s for s in tl['segments']}
+if 'list' not in seg:
+    json.dump({'rows': {}}, open(f'{OUT}/cut.json', 'w'))
+    raise SystemExit(0)
 
 
 def still(t, name):

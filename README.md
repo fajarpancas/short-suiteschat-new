@@ -12,7 +12,7 @@
 > | First 10 s | [![Problem opening](docs/preview-problem-opening.gif)](docs/preview.mp4) | [![Direct opening](docs/preview-direct-opening.gif)](docs/preview-direct.mp4) |
 > | Full video | [`docs/preview.mp4`](docs/preview.mp4) (Reply Templates, 98 s) | [`docs/preview-direct.mp4`](docs/preview-direct.mp4) (Home Screen widget, 60 s) |
 >
-> Direct opening example files and recipe: [`templates/examples/widget-v5/`](templates/examples/widget-v5/NOTES.md), [reference.md "Opening styles"](reference.md).
+> Direct opening example files and recipe: [`templates/examples/widget-direct/`](templates/examples/widget-direct/NOTES.md), [reference.md "Opening styles"](reference.md).
 
 > ### Sample prompts (copy, edit the `<...>`, send in a Cursor Agent chat)
 >
@@ -61,7 +61,8 @@ An agent skill ([Cursor](https://cursor.com)) that automatically produces a **Su
 - [ElevenLabs](https://elevenlabs.io) voice-over + word-by-word karaoke subtitles
 - Automatic zoom camera, Android-style tap dots, highlights on the element being explained
 - A soft sound on every tap and keyboard ticks while typing
-- Red logo intro (comet falls, flash, logo flies to the top right), upbeat funk-pop background music ([ElevenLabs](https://elevenlabs.io) Music) + SFX, the app's real splash outro
+- One consistent red background, and every text outside the app (captions, subtitles, cards) in **Inter**, the same font as the app
+- Red logo intro (comet falls, flash, logo flies to the top right), upbeat funk-pop background music ([ElevenLabs](https://elevenlabs.io) Music) + SFX, and an outro where the logo flies from the top right back to the centre and the wordmark opens
 
 The video is built with [HyperFrames](https://hyperframes.heygen.com) (HTML + [GSAP](https://gsap.com), rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
@@ -194,7 +195,7 @@ unless there is something you genuinely cannot decide on your own.
 GOAL
 Make a tutorial video for the feature "<FEATURE NAME>" for SuitesChat in exactly the same style as
 the "Reply Templates" video (red logo intro, zoom camera, tap dots, highlights, word-by-word karaoke
-subtitles, ElevenLabs voice-over, SFX, app splash outro). Vertical 1080x1920,
+subtitles, ElevenLabs voice-over, SFX, logo fly-in outro, red background, Inter font). Vertical 1080x1920,
 60fps. No fixed length: as long as the steps need.
 
 STEPS TO SHOW (in order)
@@ -305,7 +306,7 @@ the reference video. Vertical 1080x1920, 60fps. No fixed length.
 
 OPENING STYLE: direct
 Open on the real app screen with a "NEW" caption and "Meet the Home Screen widget." No problem beat.
-Reference for this style: templates/examples/widget-v5/ (NOTES.md).
+Reference for this style: templates/examples/widget-direct/ (NOTES.md).
 
 STEPS TO SHOW (in order)
 1) Open the in-app guide sheet and go through its tabs (Widget, Gallery, Place), then "Got it"
@@ -315,7 +316,7 @@ STEPS TO SHOW (in order)
 5) Place it on the Home Screen and tap Done
 6) Background the app: show new messages arriving live on the widget (magnify the widget, banner + sound per message)
 7) Tap a row in the widget to open that chat
-End card: dark, real widget with rows entering one by one, "Every unread chat. One glance.", CTA "Add it to your Home Screen".
+End card: red background, real widget with rows entering one by one, "Every unread chat. One glance.", CTA "Add it to your Home Screen".
 
 ENVIRONMENT
 - Simulator: iPhone 18 Pro, UDID B728AB13-970F-4EFE-9200-BEB5FF10F060, Booted, app (Release, demo data) installed.
@@ -372,7 +373,7 @@ The intro concept always stays the same: a plain colored background, a comet fal
 
 ### Base color (replacing SuitesChat red)
 
-The base color determines: the intro background, the glow on the dark background throughout the video, the small icon at the top right, the closing circle at the end, and the color of the "/" tile on the card. There are three ways to set it, in order of highest priority:
+The base color determines: the background of the whole video (intro, steps and cards share one red gradient made from `C_LIGHT`, `C_MAIN`, `C_DARK`) and the glow behind the closing logo. The small logo at the top right is the white symbol. There are three ways to set it, in order of highest priority:
 
 1. **Write it in the prompt**, e.g. `Base color: #0A84FF` (6-digit hex). The agent passes it to the script (`--color '#0A84FF'`).
 2. **A `color.txt` file** in the brand folder containing one hex line.
@@ -412,27 +413,26 @@ All settings are in the `BRAND / INTRO CUSTOMISATION` block at the very top of `
 
 | Variable | Purpose |
 |---|---|
-| `C_MAIN`, `C_LIGHT`, `C_DARK` | intro background colors (light gradient, main, dark) and the closing circle at the end of the video |
-| `C_SOFT`, `C_KICK` | start color of the "/" tile gradient on the card and the small text above the card title |
-| `C_RGB`, `C_DEEP_RGB` | glow color on the dark background throughout the video, as `"r,g,b"` (main and a darker version) |
+| `C_MAIN`, `C_LIGHT`, `C_DARK` | background colors of the whole video (light, main and dark ends of the gradient) |
+| `C_SOFT`, `C_KICK` | no longer used for the background; the "/" tile is white and card text is white |
+| `C_RGB`, `C_DEEP_RGB` | legacy glow colors as `"r,g,b"` (kept for compatibility) |
 | `MARK_W` | width of the logo symbol during the intro (px on the 1080 canvas) |
 | `LS` | scale of the logo text; keep its height equal to the symbol (default 0.8155) |
 | `LOCK_CY` | vertical position of the logo center (flash and ring follow) |
 | `IC_W`, `IC_L`, `IC_T` | size and position of the small top-right icon after the logo flies |
 | `BGM_VOL` | background music volume (default `0.16`, `0` = no music) |
 
-Image assets in `hf/assets/` (overwrite the files if you prefer not to use the script): `mark.png` the **white** symbol, `mark_red.png` the symbol in the brand color (same ratio as `mark.png`), `word.png` the **white** text with the same height as the symbol (287 px).
+Image assets in `hf/assets/` (overwrite the files if you prefer not to use the script): `mark.png` the **white** symbol, `mark_red.png` the symbol in the brand color (optional, no longer shown in the video because it would disappear on a red background), `word.png` the **white** text with the same height as the symbol (287 px).
 
 Animation parameters that can still be changed without changing the concept (in the `opening logo reveal` section of `gen.py`): `FL` (second the comet lands/flashes), `WR0` (when the logo text closes), `SH0` and `SH_D` (when the screen shrinks into the phone and for how long), `FLY0`/`FLY1` (the logo flying to the top right), `CV0`/`CV1` (the colored screen fading into the app), the number of rays `NR`, the number of sparks (`range(22)`), the comet's angle and direction (`o-comet`). The length of the `logo_open` segment in `segments.json` (3.4 seconds) must be slightly longer than `FLY0` so the conversation list starts right after the phone screen opens; if the timings above are changed, adjust that number.
 
 ### Closing (outro)
 
-- **Without `outro.json`** (the default for other brands): a circle in the brand color covers the screen, then the logo (white symbol + text) appears. The SuitesChat `splash.json` file is moved to `splash.suiteschat.json` so it is not used. To go back to the SuitesChat closing, rename it back to `splash.json` and restore the red color in `gen.py`.
-- **With `outro.json`**: that Lottie plays after the closing circle. Make `C_MAIN` match the Lottie's background color. The code assumes the Lottie is 126 frames long at 60fps (`SPLASH_S = 126 / 60` and `sp['op']` in `gen.py`); if different, change those two numbers.
+Every video now ends the same way: the card content fades out, the white logo flies from the top right to the centre (1 s), then the wordmark (`word.png`) opens to the right while the symbol slides left, with a soft glow behind it. The Lottie splash is no longer played, so `outro.json` is optional and ignored. For a custom brand (no `splash.json`) the end card is empty and only the logo animation closes the video.
 
 ### What does not change
 
-The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is an upbeat instrumental funk-pop track (`assets/bgm.mp3`, generated with ElevenLabs Music) at `BGM_VOL = 0.16` in the config block of `gen.py`; set `0` for no music. `gen.py` fits the track to the video automatically: it is trimmed for shorter videos, looped for longer ones, and faded in and out, so there is no length limit. To change the style, generate a new track with ElevenLabs Music and overwrite `assets/bgm.mp3` (prompt used: upbeat, confident funk-pop groove around 108 BPM, tight punchy drums with snappy snare and claps, slap-style funky bass, bright clean rhythm guitar chops, sparkling electric piano stabs, handclaps, catchy but unobtrusive hook, instrumental only, midrange kept open for the voice-over; for a calmer feel try a soft lo-fi groove around 88 BPM with felt piano and Rhodes instead). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
+The caption accent colors (white, yellow, light green; they are light because the background is red), the highlight color and the font are not tied to the brand. The font is Inter from `assets/fonts` (Inter 400/500/600, copied from the app; weights above 600 use the 600 file, like the app). To use another font, replace the three `.ttf` files and the `@font-face` block in `gen.py`. Change accents under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is an upbeat instrumental funk-pop track (`assets/bgm.mp3`, generated with ElevenLabs Music) at `BGM_VOL = 0.16` in the config block of `gen.py`; set `0` for no music. `gen.py` fits the track to the video automatically: it is trimmed for shorter videos, looped for longer ones, and faded in and out, so there is no length limit. To change the style, generate a new track with ElevenLabs Music and overwrite `assets/bgm.mp3` (prompt used: upbeat, confident funk-pop groove around 108 BPM, tight punchy drums with snappy snare and claps, slap-style funky bass, bright clean rhythm guitar chops, sparkling electric piano stabs, handclaps, catchy but unobtrusive hook, instrumental only, midrange kept open for the voice-over; for a calmer feel try a soft lo-fi groove around 88 BPM with felt piano and Rhodes instead). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
 
 ### Example prompts for a custom intro
 
@@ -469,7 +469,7 @@ SKILL.md              instructions for the agent (flow and rules)
 reference.md          file formats, style decisions, pitfalls that have already happened
 scripts/              init_workdir, record, to_cfr, transcribe_all, build_all, render, plus gen.py / build_master.py / mkcut.py / marks.py
 templates/            example segments/narration/patches and Maestro flows (Reply Templates video)
-assets/               red logo, lockup, background music (optional), SFX (logo, whoosh, fly, notification, tap), splash Lottie
+assets/               red logo, lockup, Inter fonts (assets/fonts), background music (optional), SFX (logo, whoosh, fly, notification, tap), splash Lottie (only its end card content is used now)
 docs/                 preview video for the README (preview.mp4, preview.gif, preview.jpg); refresh with scripts/update_preview.sh <rendered.mp4>
 ```
 
