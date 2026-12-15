@@ -67,10 +67,15 @@ Voice yang dipakai: `FGr8QGkaG37Ub1YI8tEG`, model `eleven_multilingual_v2` (suda
 ### A5. Install skill ini
 
 ```bash
-git clone <URL-REPO-INI> ~/.cursor/skills/suiteschat-tutorial-video
+git clone https://github.com/fajarpancas/short-suiteschat-new.git ~/.cursor/skills/suiteschat-tutorial-video
 ```
 
-Atau per project: clone ke `<project>/.cursor/skills/suiteschat-tutorial-video`. Buka chat Cursor baru supaya skill terbaca.
+Atau per project: clone ke `<project>/.cursor/skills/suiteschat-tutorial-video`.
+
+Memperbarui skill ke versi terbaru (jalankan kapan saja):
+```bash
+git -C ~/.cursor/skills/suiteschat-tutorial-video pull
+``` Buka chat Cursor baru supaya skill terbaca.
 
 ---
 
