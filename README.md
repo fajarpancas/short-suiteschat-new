@@ -42,7 +42,11 @@ It is assumed you are a developer and already have Xcode, a simulator and Node, 
 
 ### A2. Login and demo data
 
-Use **demo data**, not real customer data (names and numbers will be visible in the video).
+Use **demo data** (dummy data you prepare on purpose), not real customer data. Why:
+
+- **Tidy and on-topic.** The video should show exactly what the feature needs and nothing else. With demo data you decide what appears on screen: a clean Conversations list, a short and clear incoming message, sensible names. Real accounts are usually messy (long chat history, random names, unrelated unread badges), which distracts from the feature being explained.
+- **Repeatable.** The Maestro flow taps and types fixed text and expects fixed contacts and messages. If the data is always the same, a re-record (after a missed tap, or for a revision) looks identical to the previous take, so the video stays consistent between versions.
+- **Privacy and safety.** Everything on screen ends up in a video that may be shared publicly: names, phone numbers, message content. Real customer data must never appear in it, and sending messages in the recording should never reach a real customer.
 
 1. Log in with a demo staff account and keep the session logged in.
 2. For the reference video (Reply Templates): a demo conversation with the contact **Sarah Mitchell** (demo number) and two incoming messages:
