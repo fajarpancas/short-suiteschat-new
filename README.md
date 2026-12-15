@@ -75,7 +75,9 @@ Atau per project: clone ke `<project>/.cursor/skills/suiteschat-tutorial-video`.
 Memperbarui skill ke versi terbaru (jalankan kapan saja):
 ```bash
 git -C ~/.cursor/skills/suiteschat-tutorial-video pull
-``` Buka chat Cursor baru supaya skill terbaca.
+```
+
+Setelah clone atau pull, buka chat Cursor baru supaya skill terbaca.
 
 ---
 
