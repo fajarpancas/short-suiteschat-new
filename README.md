@@ -45,7 +45,7 @@
 >
 > | Tool | What it does here |
 > |---|---|
-> | [**Cursor**](https://cursor.com) | the AI agent that runs this skill from start to finish |
+> | [**Cursor**](https://cursor.com) | the AI agent that runs this skill from start to finish. Recommended model: **Claude Opus / Sonnet** (see [A6](#a6-which-ai-model-can-i-use)) |
 > | [**Maestro**](https://maestro.dev) ([docs](https://docs.maestro.dev)) | taps and types in the iOS Simulator by script, so every take is repeatable |
 > | [**ElevenLabs**](https://elevenlabs.io) ([docs](https://elevenlabs.io/docs)) | voice-over, sound effects and background music, through its MCP plugin in Cursor |
 > | [**HyperFrames**](https://hyperframes.heygen.com) ([GitHub](https://github.com/heygen-com/hyperframes)) | turns the HTML composition into the final 60 fps mp4 |
@@ -141,7 +141,13 @@ After cloning or pulling, open a new Cursor chat so the skill is picked up.
 
 ### A6. Which AI model can I use?
 
-Any capable agent model in Cursor can run this skill (Claude, Grok, GPT, and so on); nothing in it is specific to one model. The instructions are plain text and the hard parts live in deterministic scripts, so the model mostly has to follow the flow and fill in the content. It was built and tested with Claude; other models have not been tested, so try a short video first (3 or 4 steps).
+**Recommended: Claude Opus** for long or complex videos (many taps, callouts, several spliced takes) and **Claude Sonnet** for short videos (3 or 4 steps). This skill was built and tested with Claude.
+
+**Not recommended: Grok.** A test run with Grok left many gaps:
+- **Highlights miss the element** (the rectangle does not hug the button or field being explained).
+- **Dead air:** stretches of 3 to 4 seconds on one screen with no action and no voice-over, which is uncomfortable to watch.
+
+Other models (GPT, Gemini, and so on) are untested; try a short video first and review it carefully. Nothing in the skill is tied to one model: the instructions are plain text and the hard parts live in deterministic scripts, but the content part (highlight positions, segment timing) needs a careful model.
 
 What the model needs:
 
@@ -151,7 +157,7 @@ What the model needs:
 4. **Care with numbers and coordinates**: writing `segments.json` and the content part of `gen.py` (highlight positions, tap timing) is the most delicate part. A less careful model tends to be slightly off here, and you will see it when reviewing the video.
 5. **A large enough context window**: the flow is long and touches many files.
 
-If a model keeps missing highlights or timing, switch to a stronger model for that step and ask for a revision (see B5).
+If a model keeps missing highlights or timing, switch to Claude for that step and ask for a revision (see B5).
 
 ---
 

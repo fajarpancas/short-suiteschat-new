@@ -79,7 +79,12 @@ Only the content section changes: `GROUPS` (kicker, caption, camera focus/zoom, 
 $SK/scripts/build_all.sh               # master.mp4 + timeline.json -> cut-outs -> hf/index.html -> hyperframes check (0 errors)
 cd $TUTORIAL_WORK/hf && npx --yes hyperframes@0.10.43 snapshot --at 4,12,30,60,90   # contact sheet; view it
 ```
+
 Check each highlight sits on the right element, captions match the voice, no overlapping tweens. If segments, narration or timings change, re-run `build_all.sh` (it re-copies a fresh master; a stale `hf/assets/master.mp4` once shifted every highlight).
+
+Quality checks before the final render (both are common failures):
+- **Highlights:** every spot rect must hug its element (PAD 14). Verify on a snapshot at the time each highlight is visible; if the rect is off by more than a few px, re-measure on the frame, do not guess.
+- **Dead air:** no stretch longer than about 2 s on one screen (3 to 4 s feels uncomfortable to watch; this is the most common failure of weaker models) with no tap/typing/camera move and no voice-over. On the contact sheet, look for consecutive near-identical frames; fix by trimming or speeding up the segment (`speed` field), cutting the idle part, or adding a short narration line or a highlight/camera move.
 
 ### 8. Render
 Renders take about 5 minutes: run `$SK/scripts/render.sh <name>` with `block_until_ms: 0`, then wait on it. Verify with the ffprobe line it prints (h264 60 fps + aac, expected duration) and tell the user the path in `$TUTORIAL_WORK/out/`. Copy the final mp4 where the user wants it (default `~/Movies/<slug>/`). Version names `v1`, `v2` per iteration.
