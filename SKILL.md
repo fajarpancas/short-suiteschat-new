@@ -5,7 +5,7 @@ description: Builds a polished 60fps vertical (1080x1920) SuitesChat feature tut
 
 # SuitesChat tutorial video
 
-Reference result: the "how to reply with `/`" video (~100 s). Everything it uses is bundled here, and the pipeline was verified to regenerate that video's timeline and `index.html` byte-for-byte.
+Reference result: the "how to reply with `/`" video. Everything it uses is bundled here, and the pipeline was verified to regenerate that video's timeline and `index.html` byte-for-byte.
 
 **What a new video needs from the user:** the feature + the steps to show, and a simulator that is booted, logged in, with the app installed and the right demo data. Everything else is automated below.
 

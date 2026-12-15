@@ -2,18 +2,18 @@
 
 An agent skill (Cursor) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
 
-- 60fps, vertical 1080x1920, about 1.5 minutes long
+- 60fps, vertical 1080x1920, any length (the video is as long as its steps and narration need)
 - iOS Simulator screen recording driven automatically by Maestro (taps and typing are done by script, not by hand)
 - ElevenLabs voice-over + word-by-word karaoke subtitles
 - Automatic zoom camera, Android-style tap dots, highlights on the element being explained
 - A soft sound on every tap and keyboard ticks while typing
-- Red logo intro (comet falls, flash, logo flies to the top right), SFX (no background music by default, optional), the app's real splash outro
+- Red logo intro (comet falls, flash, logo flies to the top right), soft lo-fi background music (ElevenLabs Music) + SFX, the app's real splash outro
 
 The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
 ## Preview
 
-Sample output: the "how to reply with `/`" video (Reply Templates), 98 seconds. Click the image to play the video ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; the original render is 1080x1920 60fps).
+Sample output: the "how to reply with `/`" video (Reply Templates). Click the image to play the video ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; the original render is 1080x1920 60fps).
 
 [![Tutorial video preview](docs/preview.gif)](docs/preview.mp4)
 
@@ -123,7 +123,7 @@ GOAL
 Make a tutorial video for the feature "<FEATURE NAME>" for SuitesChat in exactly the same style as
 the "Reply Templates" video (red logo intro, zoom camera, tap dots, highlights, word-by-word karaoke
 subtitles, ElevenLabs voice-over, SFX, app splash outro). Vertical 1080x1920,
-60fps, about <90-120> seconds long.
+60fps. No fixed length: as long as the steps need.
 
 STEPS TO SHOW (in order)
 1) <step 1, button name exactly as on screen>
@@ -173,8 +173,8 @@ unless there is something you genuinely cannot decide on your own.
 
 GOAL
 Make a tutorial video for the feature "Reply Templates (reply with /)" for SuitesChat in exactly the
-same style as the reference video in the skill. Vertical 1080x1920, 60fps, about
-100 seconds long.
+same style as the reference video in the skill. Vertical 1080x1920, 60fps. No fixed
+length: as long as the steps need.
 
 STEPS TO SHOW (in order)
 1) From Home, tap the "Account" tab
@@ -307,7 +307,7 @@ All settings are in the `BRAND / INTRO CUSTOMISATION` block at the very top of `
 | `LS` | scale of the logo text; keep its height equal to the symbol (default 0.8155) |
 | `LOCK_CY` | vertical position of the logo center (flash and ring follow) |
 | `IC_W`, `IC_L`, `IC_T` | size and position of the small top-right icon after the logo flies |
-| `BGM_VOL` | background music volume (`0.0` = no music, the default) |
+| `BGM_VOL` | background music volume (default `0.15`, `0` = no music) |
 
 Image assets in `hf/assets/` (overwrite the files if you prefer not to use the script): `mark.png` the **white** symbol, `mark_red.png` the symbol in the brand color (same ratio as `mark.png`), `word.png` the **white** text with the same height as the symbol (287 px).
 
@@ -320,7 +320,7 @@ Animation parameters that can still be changed without changing the concept (in 
 
 ### What does not change
 
-The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is **off by default** (`BGM_VOL = 0.0` in the config block of `gen.py`; set `0.15` to turn on `assets/bgm.mp3`). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
+The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is a soft instrumental lo-fi track (`assets/bgm.mp3`, generated with ElevenLabs Music) at `BGM_VOL = 0.15` in the config block of `gen.py`; set `0` for no music. `gen.py` fits the track to the video automatically: it is trimmed for shorter videos, looped for longer ones, and faded in and out, so there is no length limit. To change the style, generate a new track with ElevenLabs Music and overwrite `assets/bgm.mp3` (prompt used: warm lo-fi groove around 88 BPM, felt piano, Rhodes, muted guitar plucks, airy pad, very soft percussion, instrumental, calm and positive, leaves room for the voice-over). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
 
 ### Example prompts for a custom intro
 
@@ -358,7 +358,7 @@ reference.md          file formats, style decisions, pitfalls that have already 
 scripts/              init_workdir, record, to_cfr, transcribe_all, build_all, render, plus gen.py / build_master.py / mkcut.py / marks.py
 templates/            example segments/narration/patches and Maestro flows (Reply Templates video)
 assets/               red logo, lockup, background music (optional), SFX (logo, whoosh, fly, notification, tap), splash Lottie
-docs/                 preview video for the README (preview.mp4, preview.gif, preview.jpg)
+docs/                 preview video for the README (preview.mp4, preview.gif, preview.jpg); refresh with scripts/update_preview.sh <rendered.mp4>
 ```
 
 ---

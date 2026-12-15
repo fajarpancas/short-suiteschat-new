@@ -13,7 +13,7 @@ MARK_W = 245          # width of the symbol on the 1080-wide canvas during the r
 LS = 0.8155           # artwork px -> canvas px for the wordmark (keep wordmark the same height as the symbol)
 LOCK_CY = 940         # vertical centre of the logo lockup (flash/ring are centred here too)
 IC_W, IC_L, IC_T = 104, 930, 52   # final top-right symbol: width, left, top
-BGM_VOL = 0.0         # background music volume (0 = no music; try 0.15 for the old soft bed)
+BGM_VOL = 0.15        # background music volume (0 = no music)
 # ================================================================================================
 tl = json.load(open(f'{D}/timeline.json'))
 SEGS = tl['segments']
@@ -557,8 +557,14 @@ CY_NAT = MARK_T + MARK_W * MKH0 / MKW0 / 2
 IC_DY = round(PH_CY + (CY_NAT - H / 2) * K_SH - CY_NAT, 1)   # symbol centre -> where it sits inside the shrunk stage
 audio_html.append(f'<audio id="sfx-whoosh" src="assets/sfx_whoosh.mp3" data-start="{round(FL - 0.5, 2)}" data-duration="0.5" data-track-index="13" data-volume="0.7"></audio>')
 audio_html.append(f'<audio id="sfx-logo" src="assets/sfx_logo.mp3" data-start="{round(FL - 0.45, 2)}" data-duration="2.48" data-track-index="11" data-volume="0.55"></audio>')
-if BGM_VOL > 0:
-    audio_html.append(f'<audio id="bgm" src="assets/bgm.mp3" data-start="{FL - 0.05:.2f}" data-duration="98" data-track-index="12" data-volume="{BGM_VOL}"></audio>')
+if BGM_VOL > 0 and os.path.exists(f'{D}/hf/assets/bgm.mp3'):
+    # fit the music to any video length: loop the bundled track if the video is longer, trim if shorter, fade in and out
+    BGM_START = round(FL - 0.05, 2)
+    BGM_LEN = round(END - BGM_START - 0.1, 2)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-stream_loop', '-1', '-i', f'{D}/hf/assets/bgm.mp3', '-t', str(BGM_LEN),
+                    '-af', f'afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.0, BGM_LEN - 2.7):.2f}:d=2.7',
+                    '-c:a', 'libmp3lame', '-b:a', '160k', f'{D}/hf/assets/bgm_fit.mp3'], check=True)
+    audio_html.append(f'<audio id="bgm" src="assets/bgm_fit.mp3" data-start="{BGM_START}" data-duration="{BGM_LEN}" data-track-index="12" data-volume="{BGM_VOL}"></audio>')
 audio_html.append(f'<audio id="sfx-fly" src="assets/sfx_fly.mp3" data-start="{FLY0:.2f}" data-duration="0.6" data-track-index="14" data-volume="0.4"></audio>')
 open_js = chr(10).join([
     'tl.set("#brand",{opacity:0},0);',
