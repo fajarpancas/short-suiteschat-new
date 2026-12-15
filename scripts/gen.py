@@ -13,7 +13,7 @@ MARK_W = 245          # width of the symbol on the 1080-wide canvas during the r
 LS = 0.8155           # artwork px -> canvas px for the wordmark (keep wordmark the same height as the symbol)
 LOCK_CY = 940         # vertical centre of the logo lockup (flash/ring are centred here too)
 IC_W, IC_L, IC_T = 104, 930, 52   # final top-right symbol: width, left, top
-BGM_VOL = 0.15        # background music volume (0 = no music)
+BGM_VOL = 0.16        # background music volume (0 = no music)
 # ================================================================================================
 tl = json.load(open(f'{D}/timeline.json'))
 SEGS = tl['segments']

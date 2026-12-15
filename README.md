@@ -7,7 +7,7 @@ An agent skill (Cursor) that automatically produces a **SuitesChat feature tutor
 - ElevenLabs voice-over + word-by-word karaoke subtitles
 - Automatic zoom camera, Android-style tap dots, highlights on the element being explained
 - A soft sound on every tap and keyboard ticks while typing
-- Red logo intro (comet falls, flash, logo flies to the top right), soft lo-fi background music (ElevenLabs Music) + SFX, the app's real splash outro
+- Red logo intro (comet falls, flash, logo flies to the top right), upbeat funk-pop background music (ElevenLabs Music) + SFX, the app's real splash outro
 
 The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
@@ -325,7 +325,7 @@ All settings are in the `BRAND / INTRO CUSTOMISATION` block at the very top of `
 | `LS` | scale of the logo text; keep its height equal to the symbol (default 0.8155) |
 | `LOCK_CY` | vertical position of the logo center (flash and ring follow) |
 | `IC_W`, `IC_L`, `IC_T` | size and position of the small top-right icon after the logo flies |
-| `BGM_VOL` | background music volume (default `0.15`, `0` = no music) |
+| `BGM_VOL` | background music volume (default `0.16`, `0` = no music) |
 
 Image assets in `hf/assets/` (overwrite the files if you prefer not to use the script): `mark.png` the **white** symbol, `mark_red.png` the symbol in the brand color (same ratio as `mark.png`), `word.png` the **white** text with the same height as the symbol (287 px).
 
@@ -338,7 +338,7 @@ Animation parameters that can still be changed without changing the concept (in 
 
 ### What does not change
 
-The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is a soft instrumental lo-fi track (`assets/bgm.mp3`, generated with ElevenLabs Music) at `BGM_VOL = 0.15` in the config block of `gen.py`; set `0` for no music. `gen.py` fits the track to the video automatically: it is trimmed for shorter videos, looped for longer ones, and faded in and out, so there is no length limit. To change the style, generate a new track with ElevenLabs Music and overwrite `assets/bgm.mp3` (prompt used: warm lo-fi groove around 88 BPM, felt piano, Rhodes, muted guitar plucks, airy pad, very soft percussion, instrumental, calm and positive, leaves room for the voice-over). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
+The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is an upbeat instrumental funk-pop track (`assets/bgm.mp3`, generated with ElevenLabs Music) at `BGM_VOL = 0.16` in the config block of `gen.py`; set `0` for no music. `gen.py` fits the track to the video automatically: it is trimmed for shorter videos, looped for longer ones, and faded in and out, so there is no length limit. To change the style, generate a new track with ElevenLabs Music and overwrite `assets/bgm.mp3` (prompt used: upbeat, confident funk-pop groove around 108 BPM, tight punchy drums with snappy snare and claps, slap-style funky bass, bright clean rhythm guitar chops, sparkling electric piano stabs, handclaps, catchy but unobtrusive hook, instrumental only, midrange kept open for the voice-over; for a calmer feel try a soft lo-fi groove around 88 BPM with felt piano and Rhodes instead). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
 
 ### Example prompts for a custom intro
 
