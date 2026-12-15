@@ -1,0 +1,4 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- eraseText: 50
+- hideKeyboard

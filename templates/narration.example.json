@@ -1,0 +1,135 @@
+{
+ "voice_id": "FGr8QGkaG37Ub1YI8tEG",
+ "model_id": "eleven_multilingual_v2",
+ "lines": [
+  {
+   "id": "01_problem",
+   "at": "list",
+   "mode": "end",
+   "text": "Customers keep asking the same questions. Like, “Is my payment still pending?”"
+  },
+  {
+   "id": "02_manual",
+   "at": "tap",
+   "mode": "end",
+   "text": "And you end up typing the same reply, again and again.",
+   "lead": 0.6
+  },
+  {
+   "id": "03_intro",
+   "at": "freeze_card",
+   "mode": "end",
+   "text": "Meet Reply Templates. Save it once, and reply with a slash."
+  },
+  {
+   "id": "n_account",
+   "at": "home",
+   "mode": "end",
+   "text": "From Home, tap the Account tab."
+  },
+  {
+   "id": "n_saved",
+   "at": "account",
+   "mode": "end",
+   "text": "Then open Saved Replies."
+  },
+  {
+   "id": "n_add",
+   "at": "saved_a",
+   "mode": "end",
+   "text": "Tap Add reply template."
+  },
+  {
+   "id": "t_form",
+   "at": "add_tap",
+   "mode": "end",
+   "text": "Now fill in four fields: title, description, short code, and message."
+  },
+  {
+   "id": "t_title",
+   "at": "title",
+   "mode": "end",
+   "text": "Title is the name of your template. Your team sees it in the Saved Replies list, so keep it clear."
+  },
+  {
+   "id": "t_desc",
+   "at": "desc",
+   "mode": "end",
+   "text": "Description is a short note on when to use it. It's for your team and workflows. Customers never see it."
+  },
+  {
+   "id": "t_code",
+   "at": "code",
+   "mode": "end",
+   "text": "The short code is what you type after the slash to find this template. Keep it short and easy to remember, like payment."
+  },
+  {
+   "id": "t_msg",
+   "at": "msg_start",
+   "mode": "end",
+   "text": "Message is the reply your customer receives. Write your text, and tap a variable to personalize it."
+  },
+  {
+   "id": "t_var",
+   "at": "explain_a",
+   "mode": "end",
+   "lead": 0.3,
+   "gap": 0.5,
+   "text": "Want it personal? Tap a variable under the message, like first name. When you send it, it turns into the customer's real name, like Sarah."
+  },
+  {
+   "id": "11_submit",
+   "at": "msg_done",
+   "mode": "end",
+   "text": "Review it, then tap Submit."
+  },
+  {
+   "id": "12_saved",
+   "at": "submit",
+   "mode": "end",
+   "text": "Saved. Your template is ready."
+  },
+  {
+   "id": "n_conv",
+   "at": "conv_tab",
+   "mode": "end",
+   "text": "Now, head back to Conversations."
+  },
+  {
+   "id": "13_chat",
+   "at": "chat2",
+   "mode": "end",
+   "text": "Now open any chat."
+  },
+  {
+   "id": "14_slash",
+   "at": "slash",
+   "mode": "end",
+   "text": "Type a slash to open your templates,"
+  },
+  {
+   "id": "15_filter",
+   "at": "pay",
+   "mode": "end",
+   "text": "type a few letters to filter,"
+  },
+  {
+   "id": "16_pick",
+   "at": "picked",
+   "mode": "end",
+   "text": "and tap the one you want. The name fills in by itself."
+  },
+  {
+   "id": "17_sent",
+   "at": "sent",
+   "mode": "pre",
+   "text": "Hit send. Done in seconds."
+  },
+  {
+   "id": "18_end",
+   "at": "end",
+   "mode": "end",
+   "text": "One slash. One tap. Done."
+  }
+ ]
+}

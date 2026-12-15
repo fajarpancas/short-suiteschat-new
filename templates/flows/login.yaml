@@ -1,0 +1,9 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- tapOn: "Login to Your Account"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Conversations"
+    timeout: 40000
+    optional: true
+- takeScreenshot: /tmp/slashvid/after-login

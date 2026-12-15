@@ -1,0 +1,7 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Sarah Mitchell.*"
+    timeout: 60000

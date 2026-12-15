@@ -1,0 +1,27 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=p2_start')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    point: "45%,93%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=compose_focus')}
+- inputText: "/"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=slash_typed')}
+- waitForAnimationToEnd:
+    timeout: 2500
+- inputText: "pay"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=pay_typed')}
+- waitForAnimationToEnd:
+    timeout: 2500
+- tapOn:
+    point: "30%,85%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=template_picked')}
+- waitForAnimationToEnd:
+    timeout: 3500
+- tapOn:
+    point: "90%,93%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=sent')}
+- waitForAnimationToEnd:
+    timeout: 4500
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=end')}

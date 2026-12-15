@@ -1,0 +1,115 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=start')}
+- waitForAnimationToEnd:
+    timeout: 2500
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=list')}
+- extendedWaitUntil:
+    visible: "Sarah Mitchell.*"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2500
+- tapOn: "Sarah Mitchell.*"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=chat_open')}
+- waitForAnimationToEnd:
+    timeout: 3500
+- tapOn:
+    point: "45%,93%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=type_manual')}
+- inputText: "Hi Sarah, thanks for reaching out. "
+- inputText: "We're checking your payment now. "
+- inputText: "Status updates can take up to 24 hours, "
+- inputText: "and we'll message you as soon as it's confirmed."
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=type_manual_end')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- eraseText: 200
+- tapOn:
+    point: "9%,8%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=back_list')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Account"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=account')}
+- waitForAnimationToEnd:
+    timeout: 2000
+- scrollUntilVisible:
+    element:
+      text: "Saved Replies"
+    direction: DOWN
+    timeout: 10000
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=saved_visible')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Saved Replies"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=saved_open')}
+- waitForAnimationToEnd:
+    timeout: 2500
+- tapOn: "Add reply template"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=form_open')}
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Example: Confirm service request"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=title_start')}
+- inputText: "Payment not updated"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=title_end')}
+- tapOn: "When should Staff or a Workflow use this reply?"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=desc_start')}
+- inputText: "Reply when a customer's payment status has not updated."
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=desc_end')}
+- tapOn: "Please enter a short code."
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=code_start')}
+- inputText: "payment"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=code_end')}
+- tapOn: "Please write the message you want to save as a template to use later."
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=msg_start')}
+- inputText: "Hi "
+- tapOn: "\\{\\{contact.first_name\\}\\}"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=chip_inserted')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- inputText: ", thanks for reaching out. "
+- inputText: "We're checking your payment now. "
+- inputText: "Status updates can take up to 24 hours, "
+- inputText: "and we'll message you as soon as it's confirmed."
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=msg_end')}
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Submit"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=submitted')}
+- waitForAnimationToEnd:
+    timeout: 3500
+- tapOn:
+    point: "9%,8%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=back_account')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Conversations"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=to_conversations')}
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Sarah Mitchell.*"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=chat_open2')}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    point: "45%,93%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=compose_focus')}
+- inputText: "/"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=slash_typed')}
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: "pay"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=pay_typed')}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "/payment"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=template_picked')}
+- waitForAnimationToEnd:
+    timeout: 3500
+- tapOn:
+    point: "90%,93%"
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=sent')}
+- waitForAnimationToEnd:
+    timeout: 4500
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=end')}
