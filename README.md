@@ -14,6 +14,33 @@
 >
 > Direct opening example files and recipe: [`templates/examples/widget-v5/`](templates/examples/widget-v5/NOTES.md), [reference.md "Opening styles"](reference.md).
 
+> ### Sample prompts (copy, edit the `<...>`, send in a Cursor Agent chat)
+>
+> **Direct opening** (default, shortest; no problem sentence needed):
+>
+> ```
+> Use the suiteschat-tutorial-video skill. Read SKILL.md and reference.md, then do the whole flow to a finished mp4.
+> Feature: "Home Screen widget". Opening style: direct (open on "Meet the Home Screen widget.", no problem beat).
+> Steps: 1) long-press the Home Screen wallpaper 2) tap Edit, then "Add Widget" 3) search "SuitesChat", pick the medium size
+> 4) tap "Add Widget", then Done 5) background the app and show new messages arriving on the widget 6) tap a row to open that chat.
+> Simulator: <iPhone 18 Pro>, UDID <UDID>, Booted, app logged in with demo data. Bundle id: <ai.ninjasuites.suiteschat.app>.
+> Voice: ElevenLabs FGr8QGkaG37Ub1YI8tEG, eleven_multilingual_v2, English, one short sentence per step.
+> Output: ~/Movies/<name>/<name>-60fps-v1.mp4. Show a contact sheet before the final render. Do not commit or push.
+> ```
+>
+> **Problem opening** (adds one problem sentence; the video starts on the red "THE PROBLEM" caption):
+>
+> ```
+> Use the suiteschat-tutorial-video skill. Read SKILL.md and reference.md, then do the whole flow to a finished mp4.
+> Feature: "Reply Templates (reply with /)". Opening style: problem.
+> Problem: customers keep asking the same thing ("Is my payment still pending?") and staff type the same reply again and again.
+> Steps: 1) Account tab 2) Saved Replies 3) Add reply template 4) fill title, description, short code "payment" 5) tap Submit
+> 6) open chat "Sarah Mitchell", type "/pay", tap "/payment", tap send.
+> Simulator, voice and output: same as above.
+> ```
+>
+> Full templates (branding, rules, revision prompts): [Part B3](#b3-give-the-command-to-the-agent).
+
 An agent skill (Cursor) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
 
 - 60fps, vertical 1080x1920, any length (the video is as long as its steps and narration need)
@@ -25,13 +52,7 @@ An agent skill (Cursor) that automatically produces a **SuitesChat feature tutor
 
 The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
-## Preview
-
-Sample output: the "how to reply with `/`" video (Reply Templates). Click the image to play the video ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; the original render is 1080x1920 60fps).
-
-[![Tutorial video preview](docs/preview.gif)](docs/preview.mp4)
-
-The clip above is the part where `/` is used (seconds 80 to 88). Single-frame poster: [`docs/preview.jpg`](docs/preview.jpg).
+## What stays the same, what changes
 
 > Important: what stays exactly the same is the **style** (intro, camera, subtitles, audio, outro). The content of the video (steps, button selectors, highlight positions, text) is different for every feature, so the agent rewrites that part. This skill is not a template where you only swap the text.
 
@@ -251,6 +272,45 @@ RULES
 ```
 
 Tip: the more specific the button text, typed text and demo data, the fewer revisions you need. Revisions are just plain sentences (see B5).
+
+#### Filled-in example (Home Screen widget video, direct opening)
+
+```
+Use the suiteschat-tutorial-video skill. Read SKILL.md and reference.md from that skill,
+then do the whole flow from start to finished mp4 file, without stopping halfway
+unless there is something you genuinely cannot decide on your own.
+
+GOAL
+Make a tutorial video for the feature "Home Screen widget" for SuitesChat in exactly the same style as
+the reference video. Vertical 1080x1920, 60fps. No fixed length.
+
+OPENING STYLE: direct
+Open on the real app screen with a "NEW" caption and "Meet the Home Screen widget." No problem beat.
+Reference for this style: templates/examples/widget-v5/ (NOTES.md).
+
+STEPS TO SHOW (in order)
+1) Open the in-app guide sheet and go through its tabs (Widget, Gallery, Place), then "Got it"
+2) Go to the Home Screen, long-press the wallpaper until the icons jiggle
+3) Tap "Edit" > "Add Widget"; search "SuitesChat"
+4) Show the Small, Medium and Large sizes, then pick Medium and tap "Add Widget"
+5) Place it on the Home Screen and tap Done
+6) Background the app: show new messages arriving live on the widget (magnify the widget, banner + sound per message)
+7) Tap a row in the widget to open that chat
+End card: dark, real widget with rows entering one by one, "Every unread chat. One glance.", CTA "Add it to your Home Screen".
+
+ENVIRONMENT
+- Simulator: iPhone 18 Pro, UDID B728AB13-970F-4EFE-9200-BEB5FF10F060, Booted, app (Release, demo data) installed.
+- Home Screen must show only demo-safe apps (no other people's apps visible in the wallpaper grid).
+
+VOICE-OVER
+- English, one short sentence per step; ElevenLabs FGr8QGkaG37Ub1YI8tEG, eleven_multilingual_v2.
+
+OUTPUT
+- ~/Movies/suiteschat-widget-tutorial/widget-tutorial-60fps-v1.mp4; verify with ffprobe; show a contact sheet first.
+
+RULES
+- Work in the working folder, do not modify the skill's own files. Do not commit or push. Demo data only.
+```
 
 #### Revision prompt (short example)
 
