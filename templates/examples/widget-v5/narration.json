@@ -1,0 +1,90 @@
+{
+  "voice_id": "FGr8QGkaG37Ub1YI8tEG",
+  "model_id": "eleven_multilingual_v2",
+  "lines": [
+    {
+      "id": "03_intro",
+      "at": "home",
+      "mode": "end",
+      "text": "Meet the Home Screen widget."
+    },
+    {
+      "id": "22_guide1",
+      "at": "guide",
+      "mode": "end",
+      "text": "After you sign in, a short guide shows how to add the widget."
+    },
+    {
+      "id": "23_guide2",
+      "at": "guide2",
+      "mode": "end",
+      "text": "First, it opens the widget gallery."
+    },
+    {
+      "id": "24_guide3",
+      "at": "guide3",
+      "mode": "end",
+      "text": "Then you add SuitesChat, and place it."
+    },
+    {
+      "id": "27_hold",
+      "at": "hold",
+      "mode": "end",
+      "text": "Touch and hold an empty spot on the wallpaper, until the icons jiggle."
+    },
+    {
+      "id": "28_edit",
+      "at": "jiggle",
+      "mode": "end",
+      "text": "Then tap Edit, in the top left."
+    },
+    {
+      "id": "05_search",
+      "at": "menu",
+      "mode": "end",
+      "text": "Tap Add Widget, and search for SuitesChat."
+    },
+    {
+      "id": "29_pick",
+      "at": "result",
+      "mode": "end",
+      "text": "Tap the SuitesChat result."
+    },
+    {
+      "id": "21_sizes",
+      "at": "small",
+      "mode": "end",
+      "text": "Three sizes. Small is a count. Medium names who is waiting. Large lists more."
+    },
+    {
+      "id": "06_size",
+      "at": "choose",
+      "mode": "end",
+      "text": "Choose medium. It shows who is waiting."
+    },
+    {
+      "id": "07_place",
+      "at": "adding",
+      "mode": "end",
+      "text": "Add it. Unread chats stay right here."
+    },
+    {
+      "id": "25_push",
+      "at": "push",
+      "mode": "end",
+      "text": "When a message comes in, the widget updates on its own."
+    },
+    {
+      "id": "26_open_chat",
+      "at": "open",
+      "mode": "end",
+      "text": "Tap any chat, and it opens right there."
+    },
+    {
+      "id": "18_end",
+      "at": "end_hold",
+      "mode": "end",
+      "text": "One glance. You're caught up."
+    }
+  ]
+}

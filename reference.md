@@ -67,3 +67,20 @@ Colours, logo symbol, wordmark and outro Lottie are configurable (concept unchan
 - Shell safety rules in some setups block wildcard `rm` and process kills: write intermediate frames to a fresh folder instead of deleting.
 - ElevenLabs: a generation costs credits; never re-run to retry. `creative_generate_in_flow` ignores model parameters; for sound effects use `creative_add_flow_node` (with `model_parameters.duration_seconds`) then `creative_run_flow_nodes`. Flow id used for this project: `v1rCvJ5hipIr112QBrLy`. New SFX only when the bundled ones are not enough, prompt example for the notification: "A short soft instant-messenger incoming message notification tone: a quick friendly bubbly double pop ding, clean, bright and gentle, no echo." (0.8 s, trimmed to 0.45 s).
 - Cursor/Cloud agents: do not include the VO text of internal data (customer names, real phone numbers) in the video; use the demo data.
+
+## Opening styles (ask the user; both keep the same logo intro and outro)
+
+| | Problem opening | Direct opening (default) |
+|---|---|---|
+| After the logo intro | conversation list, rows fly in, red "THE PROBLEM" caption | the real app screen (`home` segment, 0.3 s) with kicker `NEW` and caption "Meet the new <feature>" |
+| First narration line | the problem sentence | "Meet the <feature>." (`mode: end`, `at: home`) |
+| Needs from the user | one or two problem sentences | nothing extra |
+| Example | Reply Templates "/" video | `templates/examples/widget-v5/` (widget video v5) |
+
+Direct opening recipe (what v5 did, reuse as needed):
+- Segment order: `logo_open`, `home`, guide/step segments on the real screen, result segments, live result demo, `end_hold`. Every line is `mode: end` so a segment stretches to fit its voice.
+- Put the how-to as press-and-hold style steps with real taps: `TAPS` (finger lands 0.28 s before the screen reacts), `HOLDS` for press-and-hold (dot + progress ring + release burst), `TYPING` windows only where text appears, a highlight rect that hugs the element (the code adds a 14 px margin) and a tap on search results.
+- Live result demo that must not zoom the whole phone: keep the phone at rest, cut the region from `master.mp4` with ffmpeg (even crop sizes), show it as a second `<video class="clip">` magnified about 1.7x so it sticks out of the phone, dim the phone behind it, add banner notifications with `sfx_notif.mp3` about 0.3 s before each change (times from frame-diff of that region).
+- End card: replace a generic "slash/6" card with the feature itself (dark card, real-looking widget, count-up, CTA pill instead of repeating the voice-over text), then the colour flood and splash. Hide the karaoke subtitles for that last line when the CTA pill takes the caption slot.
+- Several takes can be spliced: each segment has its own `src`, so re-record only the part that changed (head or tail flow cut from the main flow) and anchor segments on visual events (frame-diff spikes), not on `marks.log` times, which drifted by 8-11 s in one take.
+

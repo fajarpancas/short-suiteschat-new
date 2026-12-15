@@ -149,7 +149,8 @@ STEPS TO SHOW (in order)
 3) <step 3, state the text to type, e.g. title "..." message "...">
 ... and so on
 
-THE PROBLEM AT THE START OF THE VIDEO (for the opening)
+OPENING STYLE: problem | direct   (direct = no problem sentence, opens on "Meet the new <feature>"; default)
+THE PROBLEM AT THE START OF THE VIDEO (only for a problem opening, otherwise delete this section)
 <one or two sentences about the problem this feature solves, e.g. "Customers keep
 asking the same thing, staff type the same reply again and again">
 

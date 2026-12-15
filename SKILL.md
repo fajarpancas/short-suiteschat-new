@@ -7,7 +7,7 @@ description: Builds a polished 60fps vertical (1080x1920) SuitesChat feature tut
 
 Reference result: the "how to reply with `/`" video. Everything it uses is bundled here, and the pipeline was verified to regenerate that video's timeline and `index.html` byte-for-byte.
 
-**What a new video needs from the user:** the feature + the steps to show, and a simulator that is booted, logged in, with the app installed and the right demo data. Everything else is automated below.
+**What a new video needs from the user:** the feature + the steps to show, and a simulator that is booted, logged in, with the app installed and the right demo data. Also ask once whether to open with a problem (see "Opening style" in step 1). Everything else is automated below.
 
 ## Prerequisites (check first, tell the user what is missing)
 
@@ -21,7 +21,7 @@ Reference result: the "how to reply with `/`" video. Everything it uses is bundl
 Copy this checklist and track it:
 
 ```
-- [ ] 1 Plan steps -> Maestro flow(s) with marks, narration lines
+- [ ] 1 Plan steps + opening style (problem or direct) -> Maestro flow(s) with marks, narration lines
 - [ ] 2 init workdir
 - [ ] 3 Record + convert to CFR
 - [ ] 4 Voice-over (+ word timings)
@@ -42,7 +42,12 @@ $SK/scripts/init_workdir.sh $TUTORIAL_WORK            # copies editable scripts,
 ### 1. Plan
 Write the user-visible steps (one sentence each). Write `$TUTORIAL_WORK/flows/main.yaml` from `templates/flows/main.yaml`: use text selectors from the app UI, and put `- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=NAME')}` right before/after each step; the marks give wall-clock times for step 5. Keep a `prelaunch.yaml` (restart app to the home list) and a `clear.yaml` if the flow is split in two recordings (UI state resets between parts).
 
-Write `narration.json` (`voice_id` `FGr8QGkaG37Ub1YI8tEG`, `eleven_multilingual_v2`). Short English lines, one per step. Line schema in [reference.md](reference.md).
+Write `narration.json` (`voice_id` `FGr8QGkaG37Ub1YI8tEG`, `eleven_multilingual_v2`). Short English lines, one per step. Line schema in [reference.md](reference.md). Cut each source window to the action so the voice is not sitting on a still.
+
+**Opening style (ask the user, it is optional).** Use `AskQuestion` once: "Open with a problem beat, or go direct?"
+- **Problem opening** (the Reply Templates video): after the logo intro, the conversation list with rows flying in and a red "THE PROBLEM" caption, then the steps. Pick it when the feature fixes a pain people recognise (typing the same reply again and again). The user then supplies the problem sentence.
+- **Direct opening** (the widget video `widget-tutorial-60fps-v5.mp4`, example in `templates/examples/widget-v5/`): logo intro, then the real app screen with a `NEW` caption and a first narration line "Meet the new <feature>." on the `home` segment, no problem beat. Then the steps on the real screen, a live result demo, a result end card, and the splash outro. Default to this when the user does not choose, or when the feature is a new capability whose result is visible on screen.
+If the user wants a direct opening, do not write a problem line or `freeze_card`/problem-list segments; start `GROUPS` with `('home', None, 'NEW', BLUE, 'Meet the new <feature>', ...)`. Details: reference.md "Opening styles".
 
 ### 3. Record
 ```bash

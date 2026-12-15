@@ -1,0 +1,155 @@
+appId: ai.ninjasuites.suiteschat.app
+---
+- launchApp
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=launched')}
+- extendedWaitUntil:
+    visible:
+      id: "widget-tutorial/title"
+    timeout: 20000
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=guide')}
+- waitForAnimationToEnd:
+    timeout: 800
+- tapOn:
+    id: "widget-tutorial/next"
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=guide2')}
+- tapOn:
+    id: "widget-tutorial/next"
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=guide3')}
+- tapOn:
+    id: "widget-tutorial/next"
+- waitForAnimationToEnd:
+    timeout: 800
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=dismissed')}
+- pressKey: home
+- waitForAnimationToEnd:
+    timeout: 800
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=longpress')}
+- longPressOn:
+    point: "50%,62%"
+- waitForAnimationToEnd:
+    timeout: 800
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=edit')}
+- tapOn:
+    point: "19%,4%"
+- waitForAnimationToEnd:
+    timeout: 600
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=add_menu')}
+- tapOn:
+    point: "28%,11%"
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=search')}
+- tapOn: "Search Widgets"
+- waitForAnimationToEnd:
+    timeout: 400
+- inputText: "Suites"
+- waitForAnimationToEnd:
+    timeout: 500
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=pick')}
+- tapOn:
+    point: "38%,29%"
+- waitForAnimationToEnd:
+    timeout: 1600
+- swipe:
+    start: "18%,46%"
+    end: "92%,46%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 900
+- swipe:
+    start: "18%,46%"
+    end: "92%,46%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=small')}
+- extendedWaitUntil:
+    visible:
+      id: "hold-small"
+    timeout: 2300
+    optional: true
+- swipe:
+    start: "90%,46%"
+    end: "8%,46%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1200
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=medium')}
+- extendedWaitUntil:
+    visible:
+      id: "hold-medium"
+    timeout: 1600
+    optional: true
+- swipe:
+    start: "90%,46%"
+    end: "8%,46%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1200
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=large')}
+- extendedWaitUntil:
+    visible:
+      id: "hold-large"
+    timeout: 1400
+    optional: true
+- swipe:
+    start: "18%,46%"
+    end: "92%,46%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=choose')}
+- extendedWaitUntil:
+    visible:
+      id: "hold-choose"
+    timeout: 600
+    optional: true
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=add_widget')}
+- tapOn:
+    point: "50%,90%"
+- waitForAnimationToEnd:
+    timeout: 900
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=done')}
+- tapOn:
+    point: "81%,4%"
+- waitForAnimationToEnd:
+    timeout: 800
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=placed')}
+- waitForAnimationToEnd:
+    timeout: 500
+- extendedWaitUntil:
+    visible:
+      id: "missing-hold"
+    timeout: 1400
+    optional: true
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=app_tap')}
+- tapOn:
+    point: "62%,61%"
+- waitForAnimationToEnd:
+    timeout: 1800
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=app_open')}
+- pressKey: home
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=bg2')}
+- extendedWaitUntil:
+    visible:
+      id: "missing-hold"
+    timeout: 7500
+    optional: true
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=updated')}
+- extendedWaitUntil:
+    visible:
+      id: "missing-hold"
+    timeout: 1500
+    optional: true
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=tap_row')}
+- tapOn:
+    point: "40%,18%"
+- waitForAnimationToEnd:
+    timeout: 2500
+- evalScript: ${http.get('http://127.0.0.1:8765/mark?n=opened')}
+- waitForAnimationToEnd:
+    timeout: 1200
