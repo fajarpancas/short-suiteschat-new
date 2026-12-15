@@ -75,6 +75,8 @@ _patches = json.load(open(f'{D}/patches.json')) if os.path.exists(f'{D}/patches.
 for _n, _p in enumerate(_patches):
     _seg = [x for x in timeline if x['label'] == _p['after']][0]['start']
     _flip = round(_seg + _p['offset'], 3)
+    if _flip + 0.2 >= t:      # the change happens after the cut: nothing to patch
+        continue
     _w, _h, _x, _y = _p['crop']
     _raw = f'{D}/master_raw.mp4'
     shutil.move(f'{D}/master.mp4', _raw)

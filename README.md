@@ -7,9 +7,17 @@ Skill untuk agent (Cursor) yang membuat **video tutorial fitur SuitesChat** seca
 - Voice-over ElevenLabs + subtitle karaoke per kata
 - Kamera zoom otomatis, titik tap ala Android, highlight di elemen yang dijelaskan
 - Suara tap di setiap sentuhan dan suara ketikan keyboard saat mengetik
-- Intro logo merah (komet jatuh, flash, logo terbang ke kanan atas), musik latar + SFX, outro splash asli app
+- Intro logo merah (komet jatuh, flash, logo terbang ke kanan atas), SFX (tanpa musik latar, opsional), outro splash asli app
 
 Video dibuat dengan HyperFrames (HTML + GSAP, dirender jadi mp4). Hasilnya mp4 di folder kerja `out/`.
+
+## Preview
+
+Contoh hasil video "cara reply pakai `/`" (Reply Templates), 98 detik. Klik gambar untuk memutar videonya ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; hasil render aslinya 1080x1920 60fps).
+
+[![Preview video tutorial](docs/preview.gif)](docs/preview.mp4)
+
+Cuplikan di atas adalah bagian pemakaian `/` (detik 80 sampai 88). Poster satu frame: [`docs/preview.jpg`](docs/preview.jpg).
 
 > Penting: yang sama persis adalah **gaya** (intro, kamera, subtitle, audio, outro). Isi video (langkah, selector tombol, posisi highlight, teks) berbeda untuk tiap fitur, jadi agent menulis ulang bagian konten itu. Skill ini bukan template yang cukup ganti teks.
 
@@ -311,7 +319,7 @@ Parameter animasi yang masih bisa diubah tanpa mengubah konsep (di bagian `openi
 
 ### Hal yang tidak ikut berubah
 
-Warna aksen caption (biru, kuning, hijau, merah "THE PROBLEM"), warna highlight, dan font tidak terikat merek; ubah di `gen.py` bagian `RED, BLUE, YEL, GRN` dan CSS kalau perlu. Musik latar dan SFX juga sama (`assets/bgm.mp3`, `sfx_logo.mp3`, `sfx_whoosh.mp3`); timpa file dengan nama yang sama untuk menggantinya.
+Warna aksen caption (biru, kuning, hijau, merah "THE PROBLEM"), warna highlight, dan font tidak terikat merek; ubah di `gen.py` bagian `RED, BLUE, YEL, GRN` dan CSS kalau perlu. Musik latar **dimatikan secara default** (`BGM_VOL = 0.0` di blok konfigurasi `gen.py`; isi `0.15` untuk menyalakan `assets/bgm.mp3`). SFX intro (`sfx_logo.mp3`, `sfx_whoosh.mp3`) dan suara saat logo bergerak ke atas (`sfx_fly.mp3`) tetap dipakai; timpa file dengan nama yang sama untuk menggantinya.
 
 ### Contoh prompt untuk intro kustom
 
@@ -348,7 +356,8 @@ SKILL.md              instruksi untuk agent (alur dan aturan)
 reference.md          format file, keputusan gaya, jebakan yang sudah pernah terjadi
 scripts/              init_workdir, record, to_cfr, transcribe_all, build_all, render, serta gen.py / build_master.py / mkcut.py / marks.py
 templates/            contoh segments/narration/patches dan flow Maestro (video Reply Templates)
-assets/               logo merah, lockup, musik latar, SFX (logo, whoosh, notifikasi), Lottie splash
+assets/               logo merah, lockup, musik latar (opsional), SFX (logo, whoosh, fly, notifikasi, tap), Lottie splash
+docs/                 preview video untuk README (preview.mp4, preview.gif, preview.jpg)
 ```
 
 ---
@@ -368,7 +377,7 @@ assets/               logo merah, lockup, musik latar, SFX (logo, whoosh, notifi
 | Voice-over gagal dibuat | MCP ElevenLabs belum terhubung / kredit habis | Cek A4; jangan jalankan ulang baris yang sama berulang (menghabiskan kredit) |
 | `hyperframes check` error | Overlap tween / elemen tak terlihat | Baca pesan error, minta agent memperbaiki `gen.py`; lihat bagian Pitfalls di `reference.md` |
 | Render sangat lama atau mati | Mac sleep / RAM habis | Tutup aplikasi berat, pastikan Mac tidak sleep, jalankan ulang `render.sh` |
-| Suara musik terlalu keras / pelan | Volume di `gen.py` | Minta agent ubah `data-volume` untuk `bgm` atau SFX |
+| Suara musik terlalu keras / pelan | Volume di `gen.py` | Minta agent ubah `data-volume` untuk SFX, atau `BGM_VOL` kalau musik latar dinyalakan |
 
 ## Batasan
 

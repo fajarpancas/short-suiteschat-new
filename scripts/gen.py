@@ -13,6 +13,7 @@ MARK_W = 245          # width of the symbol on the 1080-wide canvas during the r
 LS = 0.8155           # artwork px -> canvas px for the wordmark (keep wordmark the same height as the symbol)
 LOCK_CY = 940         # vertical centre of the logo lockup (flash/ring are centred here too)
 IC_W, IC_L, IC_T = 104, 930, 52   # final top-right symbol: width, left, top
+BGM_VOL = 0.0         # background music volume (0 = no music; try 0.15 for the old soft bed)
 # ================================================================================================
 tl = json.load(open(f'{D}/timeline.json'))
 SEGS = tl['segments']
@@ -391,7 +392,7 @@ for k, (v, cw) in enumerate(chunks_all):
     tw.append(f'tl.to("#sub-{k} .pill",{{opacity:0,duration:0.12,ease:"power1.in"}},{round(c0_ + dur_ - 0.12, 3)});')
 
 # ---------- input sounds: a soft tap on every finger tap + keyboard ticks while typing ----------
-import sys
+import sys, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import inputsfx
 
@@ -405,8 +406,8 @@ TYPING = [
     ('part1_cfr.mp4', 78.73, 80.16, 9),    # short code
     ('part1_cfr.mp4', 81.50, 81.85, 9),    # "Hi "
     ('part1_cfr.mp4', 85.20, 94.00, 16),   # message body (2.5x); stop at the segment end (a freeze follows)
-    ('raw2_cfr.mp4', 21.25, 21.45, 10),    # "/"
-    ('raw2_cfr.mp4', 23.30, 23.72, 8),     # "pay"
+    ('raw2_cfr.mp4', 22.10, 22.45, 10),    # "/"
+    ('raw2_cfr.mp4', 22.85, 23.15, 8),     # "pay"
 ]
 
 
@@ -422,23 +423,67 @@ def src_to_comp(src, ts):
     return x['start'] + x['dur']
 
 
+def src_to_comp_kept(src, ts):
+    """like src_to_comp but None when that moment of the recording was cut out of the video"""
+    for x in SEGS:
+        if x['src'] == src and x['t0'] <= ts <= x['t1']:
+            return x['start'] + x['pre'] + (ts - x['t0']) / x['speed']
+    return None
+
+
+def screen_activity(src, a, b, thr=15):
+    """source times (30 fps grid) at which the screen changes a little (text appearing). Needs ffmpeg; [] on failure."""
+    fw, fh = 108, 234
+    path = f'{D}/{src}'
+    if not os.path.exists(path):
+        return []
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(max(0, a)), '-t', str(b - a), '-i', path, '-vf',
+                        f'fps=30,scale={fw}:{fh},format=gray', '-f', 'rawvideo', '-'], capture_output=True)
+    d, sz = r.stdout, fw * fh
+    out = []
+    for i in range(1, len(d) // sz):
+        p_, q_ = d[(i - 1) * sz:i * sz], d[i * sz:(i + 1) * sz]
+        if sum(1 for x_, y_ in zip(p_, q_) if abs(x_ - y_) > 18) > thr:
+            out.append(round(max(0, a) + i / 30, 3))
+    return out
+
+
 os.makedirs(f'{D}/hf/assets', exist_ok=True)
 if not os.path.exists(f'{D}/hf/assets/sfx_tap.mp3'):
     inputsfx.make_tap(f'{D}/hf/assets/sfx_tap.mp3')
 for n_, (t_on, _fx, _fy) in enumerate(tap_t):
     audio_html.append(f'<audio id="tapsfx-{n_}" src="assets/sfx_tap.mp3" data-start="{t_on + 0.15:.3f}" data-duration="0.12" data-track-index="{30 + n_}" data-volume="{TAP_VOL}"></audio>')
+# Keys tick only while text really appears on screen: the typing window from the marks is only a search range,
+# the real runs come from frame differences of the recording (so silence while the screen is still / cut out / frozen).
 for n_, (src_, a_, b_, rate_) in enumerate(TYPING):
-    c_a, c_b = src_to_comp(src_, a_), src_to_comp(src_, b_)
-    dur_ = round(max(0.12, c_b - c_a), 3)
+    act_ = [t for t in screen_activity(src_, a_ - 0.3, b_ + 0.3) if a_ - 0.3 <= t <= b_ + 0.3]
+    cs_ = [c for c in (src_to_comp_kept(src_, t) for t in act_) if c is not None]
     f_ = f'typing_{n_}.mp3'
-    inputsfx.make_typing(f'{D}/hf/assets/{f_}', dur_, rate=rate_, seed=n_ + 1)
+    if cs_:
+        runs_ = []                          # merge activity into runs (comp time)
+        for c in cs_:
+            if runs_ and c - runs_[-1][1] <= 0.18:
+                runs_[-1][1] = c
+            else:
+                runs_.append([c, c])
+        runs_ = [[a, b + 0.05] for a, b in runs_]
+        c_a = round(runs_[0][0] - 0.02, 3)
+        c_b = runs_[-1][1] + 0.05
+        dur_ = round(c_b - c_a, 3)
+        rel_ = [(a - c_a, b - c_a) for a, b in runs_]
+        inputsfx.make_typing_runs(f'{D}/hf/assets/{f_}', dur_, rel_, rate=rate_, seed=n_ + 1)
+    else:                                   # no recording to analyse: fall back to the whole window
+        c_a, c_b = src_to_comp(src_, a_), src_to_comp(src_, b_)
+        dur_ = round(max(0.12, c_b - c_a), 3)
+        inputsfx.make_typing(f'{D}/hf/assets/{f_}', dur_, rate=rate_, seed=n_ + 1)
     audio_html.append(f'<audio id="typesfx-{n_}" src="assets/{f_}" data-start="{c_a:.3f}" data-duration="{dur_ + 0.06:.3f}" data-track-index="{60 + n_}" data-volume="{KEY_VOL}"></audio>')
+    print(f'typing {n_}: comp {c_a:.2f}-{c_a + dur_:.2f} runs', [(round(a + c_a, 2), round(b + c_a, 2)) for a, b in (rel_ if cs_ else [])])
 
 # ---- ending: red floods the background, then the app's real splash animation plays ----
 t_fill0 = round(wt('18_end', 'tap') - 0.25, 3)
 t_fill1 = round(t_fill0 + 0.95, 3)
 SPLASH_S = 126 / 60
-END = round(max(END, t_fill1 + SPLASH_S + 0.8), 2)
+END = round(t_fill1 + SPLASH_S + 0.35, 2)   # end right after the splash animation settles (no long silent hold)
 off = round(t_fill1 * 60)
 HAS_SPLASH = os.path.exists(f'{D}/splash.json')   # no splash.json (custom brand) -> simple outro: flood + logo lockup
 if HAS_SPLASH:
@@ -512,7 +557,9 @@ CY_NAT = MARK_T + MARK_W * MKH0 / MKW0 / 2
 IC_DY = round(PH_CY + (CY_NAT - H / 2) * K_SH - CY_NAT, 1)   # symbol centre -> where it sits inside the shrunk stage
 audio_html.append(f'<audio id="sfx-whoosh" src="assets/sfx_whoosh.mp3" data-start="{round(FL - 0.5, 2)}" data-duration="0.5" data-track-index="13" data-volume="0.7"></audio>')
 audio_html.append(f'<audio id="sfx-logo" src="assets/sfx_logo.mp3" data-start="{round(FL - 0.45, 2)}" data-duration="2.48" data-track-index="11" data-volume="0.55"></audio>')
-audio_html.append(f'<audio id="bgm" src="assets/bgm.mp3" data-start="{FL - 0.05:.2f}" data-duration="98" data-track-index="12" data-volume="0.15"></audio>')
+if BGM_VOL > 0:
+    audio_html.append(f'<audio id="bgm" src="assets/bgm.mp3" data-start="{FL - 0.05:.2f}" data-duration="98" data-track-index="12" data-volume="{BGM_VOL}"></audio>')
+audio_html.append(f'<audio id="sfx-fly" src="assets/sfx_fly.mp3" data-start="{FLY0:.2f}" data-duration="0.6" data-track-index="14" data-volume="0.4"></audio>')
 open_js = chr(10).join([
     'tl.set("#brand",{opacity:0},0);',
     'tl.set("#o-comet",{rotation:125.6,transformOrigin:"50% 50%"},0);',
