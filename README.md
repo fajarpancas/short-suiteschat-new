@@ -41,16 +41,29 @@
 >
 > Full templates (branding, rules, revision prompts): [Part B3](#b3-give-the-command-to-the-agent).
 
-An agent skill (Cursor) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
+> ## Key tools (click to open each landing page)
+>
+> | Tool | What it does here |
+> |---|---|
+> | [**Cursor**](https://cursor.com) | the AI agent that runs this skill from start to finish |
+> | [**Maestro**](https://maestro.dev) ([docs](https://docs.maestro.dev)) | taps and types in the iOS Simulator by script, so every take is repeatable |
+> | [**ElevenLabs**](https://elevenlabs.io) ([docs](https://elevenlabs.io/docs)) | voice-over, sound effects and background music, through its MCP plugin in Cursor |
+> | [**HyperFrames**](https://hyperframes.heygen.com) ([GitHub](https://github.com/heygen-com/hyperframes)) | turns the HTML composition into the final 60 fps mp4 |
+> | [**GSAP**](https://gsap.com) | the animation engine behind camera moves, captions and highlights |
+> | [**ffmpeg**](https://ffmpeg.org) | recording conversion, cuts, audio mix and verification (`ffprobe`) |
+> | [**Xcode**](https://developer.apple.com/xcode/) Simulator | the iPhone Pro simulator that gets recorded |
+> | [**Node.js**](https://nodejs.org) 22.19+, [**Homebrew**](https://brew.sh), [**Pillow**](https://python-pillow.org), [**Java 17+**](https://adoptium.net) | prerequisites for HyperFrames, installs, image tools and Maestro |
+
+An agent skill ([Cursor](https://cursor.com)) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
 
 - 60fps, vertical 1080x1920, any length (the video is as long as its steps and narration need)
-- iOS Simulator screen recording driven automatically by Maestro (taps and typing are done by script, not by hand)
-- ElevenLabs voice-over + word-by-word karaoke subtitles
+- iOS Simulator screen recording driven automatically by [Maestro](https://maestro.dev) (taps and typing are done by script, not by hand)
+- [ElevenLabs](https://elevenlabs.io) voice-over + word-by-word karaoke subtitles
 - Automatic zoom camera, Android-style tap dots, highlights on the element being explained
 - A soft sound on every tap and keyboard ticks while typing
-- Red logo intro (comet falls, flash, logo flies to the top right), upbeat funk-pop background music (ElevenLabs Music) + SFX, the app's real splash outro
+- Red logo intro (comet falls, flash, logo flies to the top right), upbeat funk-pop background music ([ElevenLabs](https://elevenlabs.io) Music) + SFX, the app's real splash outro
 
-The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result is an mp4 in the working folder's `out/`.
+The video is built with [HyperFrames](https://hyperframes.heygen.com) (HTML + [GSAP](https://gsap.com), rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
 ## What stays the same, what changes
 
@@ -60,7 +73,7 @@ The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result i
 
 ## Part A. One-time setup (per laptop)
 
-It is assumed you are a developer and already have Xcode, a simulator and Node, and can run the SuitesChat app in the simulator. What to make sure of specifically for this skill:
+It is assumed you are a developer and already have [Xcode](https://developer.apple.com/xcode/), a simulator and [Node.js](https://nodejs.org), and can run the SuitesChat app in the simulator. What to make sure of specifically for this skill:
 
 ### A1. Simulator and app ready to record
 
@@ -94,16 +107,16 @@ Use **demo data** (dummy data you prepare on purpose), not real customer data. W
 
 ### A3. Command line tools
 
-Make sure everything is there (install with Homebrew if not):
+Make sure everything is there (install with [Homebrew](https://brew.sh) if not):
 
 | Tool | Check | Notes |
 |---|---|---|
-| ffmpeg and ffprobe | `ffmpeg -version` | `brew install ffmpeg` |
-| Node.js 22.19+ | `node -v` | HyperFrames refuses to run on older Node; `npx` downloads it automatically |
-| Python 3 + Pillow | `python3 -c "import PIL"` | `pip3 install Pillow` |
-| Maestro | `maestro --version` | `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, add `~/.maestro/bin` to PATH; needs Java 17+ |
+| [ffmpeg](https://ffmpeg.org) and ffprobe | `ffmpeg -version` | `brew install ffmpeg` |
+| [Node.js](https://nodejs.org) 22.19+ | `node -v` | HyperFrames refuses to run on older Node; `npx` downloads it automatically |
+| Python 3 + [Pillow](https://python-pillow.org) | `python3 -c "import PIL"` | `pip3 install Pillow` |
+| [Maestro](https://maestro.dev) | `maestro --version` | `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, add `~/.maestro/bin` to PATH; needs [Java 17+](https://adoptium.net) |
 
-### A4. ElevenLabs in Cursor (voice-over and SFX)
+### A4. [ElevenLabs](https://elevenlabs.io) in Cursor (voice-over and SFX)
 
 1. An ElevenLabs account with credits (one reference video is about 20 narration lines).
 2. Install and log in to the **ElevenLabs** MCP/plugin in Cursor (Settings, Tools and MCP). Check by asking the agent to list the ElevenLabs tools; `creative_generate_speech` must be there.
