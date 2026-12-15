@@ -91,6 +91,20 @@ git -C ~/.cursor/skills/suiteschat-tutorial-video pull
 
 After cloning or pulling, open a new Cursor chat so the skill is picked up.
 
+### A6. Which AI model can I use?
+
+Any capable agent model in Cursor can run this skill (Claude, Grok, GPT, and so on); nothing in it is specific to one model. The instructions are plain text and the hard parts live in deterministic scripts, so the model mostly has to follow the flow and fill in the content. It was built and tested with Claude; other models have not been tested, so try a short video first (3 or 4 steps).
+
+What the model needs:
+
+1. **Reliable tool use**: run shell commands, read and edit files, and wait for long-running commands (the render takes about 5 minutes).
+2. **Access to the ElevenLabs MCP** (see A4): voice-over and SFX are generated through it, so the model must call those tools correctly.
+3. **Image understanding**: the agent checks frame snapshots and contact sheets to verify highlights and captions. Without vision you have to check those frames yourself.
+4. **Care with numbers and coordinates**: writing `segments.json` and the content part of `gen.py` (highlight positions, tap timing) is the most delicate part. A less careful model tends to be slightly off here, and you will see it when reviewing the video.
+5. **A large enough context window**: the flow is long and touches many files.
+
+If a model keeps missing highlights or timing, switch to a stronger model for that step and ask for a revision (see B5).
+
 ---
 
 ## Part B. Every time you make a new video
