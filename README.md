@@ -1,387 +1,388 @@
 # suiteschat-tutorial-video
 
-Skill untuk agent (Cursor) yang membuat **video tutorial fitur SuitesChat** secara otomatis, gaya sama dengan video "cara reply pakai `/`" (Reply Templates):
+An agent skill (Cursor) that automatically produces a **SuitesChat feature tutorial video**, in the same style as the "how to reply with `/`" video (Reply Templates):
 
-- 60fps, vertikal 1080x1920, durasi sekitar 1,5 menit
-- Rekaman layar iOS Simulator yang digerakkan otomatis oleh Maestro (tap dan ketik dilakukan skrip, bukan manual)
-- Voice-over ElevenLabs + subtitle karaoke per kata
-- Kamera zoom otomatis, titik tap ala Android, highlight di elemen yang dijelaskan
-- Suara tap di setiap sentuhan dan suara ketikan keyboard saat mengetik
-- Intro logo merah (komet jatuh, flash, logo terbang ke kanan atas), SFX (tanpa musik latar, opsional), outro splash asli app
+- 60fps, vertical 1080x1920, about 1.5 minutes long
+- iOS Simulator screen recording driven automatically by Maestro (taps and typing are done by script, not by hand)
+- ElevenLabs voice-over + word-by-word karaoke subtitles
+- Automatic zoom camera, Android-style tap dots, highlights on the element being explained
+- A soft sound on every tap and keyboard ticks while typing
+- Red logo intro (comet falls, flash, logo flies to the top right), SFX (no background music by default, optional), the app's real splash outro
 
-Video dibuat dengan HyperFrames (HTML + GSAP, dirender jadi mp4). Hasilnya mp4 di folder kerja `out/`.
+The video is built with HyperFrames (HTML + GSAP, rendered to mp4). The result is an mp4 in the working folder's `out/`.
 
 ## Preview
 
-Contoh hasil video "cara reply pakai `/`" (Reply Templates), 98 detik. Klik gambar untuk memutar videonya ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; hasil render aslinya 1080x1920 60fps).
+Sample output: the "how to reply with `/`" video (Reply Templates), 98 seconds. Click the image to play the video ([`docs/preview.mp4`](docs/preview.mp4), 720p 30fps; the original render is 1080x1920 60fps).
 
-[![Preview video tutorial](docs/preview.gif)](docs/preview.mp4)
+[![Tutorial video preview](docs/preview.gif)](docs/preview.mp4)
 
-Cuplikan di atas adalah bagian pemakaian `/` (detik 80 sampai 88). Poster satu frame: [`docs/preview.jpg`](docs/preview.jpg).
+The clip above is the part where `/` is used (seconds 80 to 88). Single-frame poster: [`docs/preview.jpg`](docs/preview.jpg).
 
-> Penting: yang sama persis adalah **gaya** (intro, kamera, subtitle, audio, outro). Isi video (langkah, selector tombol, posisi highlight, teks) berbeda untuk tiap fitur, jadi agent menulis ulang bagian konten itu. Skill ini bukan template yang cukup ganti teks.
+> Important: what stays exactly the same is the **style** (intro, camera, subtitles, audio, outro). The content of the video (steps, button selectors, highlight positions, text) is different for every feature, so the agent rewrites that part. This skill is not a template where you only swap the text.
 
 ---
 
-## Bagian A. Persiapan sekali saja (per laptop)
+## Part A. One-time setup (per laptop)
 
-Diasumsikan kamu developer dan sudah punya Xcode, simulator, Node, dan bisa menjalankan app SuitesChat di simulator. Yang perlu dipastikan khusus untuk skill ini:
+It is assumed you are a developer and already have Xcode, a simulator and Node, and can run the SuitesChat app in the simulator. What to make sure of specifically for this skill:
 
-### A1. Simulator dan app siap rekam
+### A1. Simulator and app ready to record
 
-1. Simulator **iPhone seri Pro** (17 Pro, 18 Pro, dll.), karena rekamannya **1206x2622 px** dan semua angka layout di skill ini dihitung untuk ukuran itu. Device lain membuat layout bergeser (angka di `gen.py` dan `mkcut.py` harus disesuaikan).
-2. Simulator **Booted**, app SuitesChat sudah terpasang dan berjalan, bahasa Inggris (selector Maestro memakai teks tombol bahasa Inggris, mis. "Account", "Saved Replies"). Catat UDID-nya:
+1. A **Pro-series iPhone simulator** (17 Pro, 18 Pro, etc.), because the recording is **1206x2622 px** and every layout number in this skill is calculated for that size. Other devices shift the layout (the numbers in `gen.py` and `mkcut.py` would have to be adjusted).
+2. Simulator is **Booted**, the SuitesChat app is installed and running, in English (Maestro selectors use English button text, e.g. "Account", "Saved Replies"). Note its UDID:
    ```bash
    xcrun simctl list devices booted
    ```
-3. **Bundle id**: flow Maestro bawaan memakai `appId: ai.ninjasuites.suiteschat.app` (build produksi). Kalau build yang kamu jalankan beda (staging, dev), ganti `appId` di semua `flows/*.yaml` di folder kerja. Cek id yang terpasang:
+3. **Bundle id**: the bundled Maestro flows use `appId: ai.ninjasuites.suiteschat.app` (production build). If the build you run is different (staging, dev), change `appId` in every `flows/*.yaml` in the working folder. Check the installed id:
    ```bash
    xcrun simctl listapps booted | grep -i CFBundleIdentifier
    ```
-4. Matikan hal yang mengganggu rekaman: notifikasi sistem, dan di menu Simulator, I/O, Keyboard, lepas centang "Connect Hardware Keyboard" agar keyboard di layar muncul seperti di video.
+4. Turn off anything that disturbs the recording: system notifications, and in the Simulator menu, I/O, Keyboard, untick "Connect Hardware Keyboard" so the on-screen keyboard appears as in the video.
 
-### A2. Login dan data demo
+### A2. Login and demo data
 
-Pakai **data demo**, bukan data pelanggan asli (nama dan nomor akan terlihat di video).
+Use **demo data**, not real customer data (names and numbers will be visible in the video).
 
-1. Login dengan akun staff demo dan biarkan session tetap login.
-2. Untuk video referensi (Reply Templates): percakapan demo dengan kontak **Sarah Mitchell** (nomor demo) dan dua pesan masuk:
+1. Log in with a demo staff account and keep the session logged in.
+2. For the reference video (Reply Templates): a demo conversation with the contact **Sarah Mitchell** (demo number) and two incoming messages:
    1. `Hi, I paid invoice #INV-2041 two days ago but my payment status still shows Pending.`
    2. `Money already left my bank account. Can you please check?`
 
-   Ditambah beberapa kontak demo lain supaya daftar Conversations terlihat penuh (referensi memakai sekitar 7 percakapan).
-3. Untuk fitur lain, siapkan data demo yang sesuai dengan langkah yang direkam. Pakai nama fiktif.
-4. Biarkan app di layar Conversations.
+   Plus a few other demo contacts so the Conversations list looks full (the reference uses about 7 conversations).
+3. For other features, prepare demo data that matches the steps being recorded. Use fictional names.
+4. Leave the app on the Conversations screen.
 
-### A3. Tool command line
+### A3. Command line tools
 
-Pastikan semuanya ada (install dengan Homebrew kalau belum):
+Make sure everything is there (install with Homebrew if not):
 
-| Tool | Cek | Catatan |
+| Tool | Check | Notes |
 |---|---|---|
-| ffmpeg dan ffprobe | `ffmpeg -version` | `brew install ffmpeg` |
-| Node.js 22.19+ | `node -v` | HyperFrames menolak berjalan di Node yang lebih lama; `npx` mengunduhnya otomatis |
+| ffmpeg and ffprobe | `ffmpeg -version` | `brew install ffmpeg` |
+| Node.js 22.19+ | `node -v` | HyperFrames refuses to run on older Node; `npx` downloads it automatically |
 | Python 3 + Pillow | `python3 -c "import PIL"` | `pip3 install Pillow` |
-| Maestro | `maestro --version` | `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, tambahkan `~/.maestro/bin` ke PATH; butuh Java 17+ |
+| Maestro | `maestro --version` | `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, add `~/.maestro/bin` to PATH; needs Java 17+ |
 
-### A4. ElevenLabs di Cursor (voice-over dan SFX)
+### A4. ElevenLabs in Cursor (voice-over and SFX)
 
-1. Akun ElevenLabs dengan kredit (satu video referensi sekitar 20 baris narasi).
-2. Pasang dan login MCP/plugin **ElevenLabs** di Cursor (Settings, Tools and MCP). Cek dengan meminta agent mendaftar tool ElevenLabs; harus ada `creative_generate_speech`.
-3. Jangan menaruh API key di repo atau chat.
+1. An ElevenLabs account with credits (one reference video is about 20 narration lines).
+2. Install and log in to the **ElevenLabs** MCP/plugin in Cursor (Settings, Tools and MCP). Check by asking the agent to list the ElevenLabs tools; `creative_generate_speech` must be there.
+3. Never put the API key in the repo or in chat.
 
-Voice yang dipakai: `FGr8QGkaG37Ub1YI8tEG`, model `eleven_multilingual_v2` (sudah di `narration.example.json`).
+Voice used: `FGr8QGkaG37Ub1YI8tEG`, model `eleven_multilingual_v2` (already in `narration.example.json`).
 
-### A5. Install skill ini
+### A5. Install this skill
 
 ```bash
 git clone https://github.com/fajarpancas/short-suiteschat-new.git ~/.cursor/skills/suiteschat-tutorial-video
 ```
 
-Atau per project: clone ke `<project>/.cursor/skills/suiteschat-tutorial-video`.
+Or per project: clone into `<project>/.cursor/skills/suiteschat-tutorial-video`.
 
-Memperbarui skill ke versi terbaru (jalankan kapan saja):
+Update the skill to the latest version (run any time):
 ```bash
 git -C ~/.cursor/skills/suiteschat-tutorial-video pull
 ```
 
-Setelah clone atau pull, buka chat Cursor baru supaya skill terbaca.
+After cloning or pulling, open a new Cursor chat so the skill is picked up.
 
 ---
 
-## Bagian B. Setiap kali membuat video baru
+## Part B. Every time you make a new video
 
-### B1. Tentukan isi video
+### B1. Decide what the video contains
 
-Siapkan tulisan singkat berisi:
+Prepare a short write-up containing:
 
-- Nama fitur dan tujuan video (mis. "Cara membuat dan memakai Reply Templates").
-- Daftar langkah yang ingin ditunjukkan, urut, satu kalimat per langkah (3 sampai 10 langkah paling pas).
-- Teks yang diketik di tiap langkah (judul, pesan, dst.) dan nama tombol di app persis seperti tampil di layar.
-- Kontak atau data demo yang dipakai.
-- Folder tujuan hasil, mis. `~/Movies/nama-video/`.
+- The feature name and the goal of the video (e.g. "How to create and use Reply Templates").
+- The list of steps to show, in order, one sentence per step (3 to 10 steps works best).
+- The text typed in each step (title, message, etc.) and the button names in the app exactly as they appear on screen.
+- The contact or demo data used.
+- The output folder, e.g. `~/Movies/video-name/`.
 
-### B2. Pastikan kondisi awal
+### B2. Check the starting state
 
-- Simulator Booted dan app sudah login, berada di layar awal (Conversations).
-- Tidak ada pop-up izin, update, atau tutorial yang muncul di app.
-- Data demo ada (lihat A2).
-- Koneksi internet aktif. Mac tidak sleep (atur Energy / jangan tutup laptop) selama render sekitar 5 menit.
+- Simulator Booted and the app logged in, on the first screen (Conversations).
+- No permission, update or tutorial pop-ups showing in the app.
+- Demo data exists (see A2).
+- Internet connection on. The Mac must not sleep (adjust Energy settings / do not close the laptop) during the roughly 5 minute render.
 
-### B3. Beri perintah ke agent
+### B3. Give the command to the agent
 
-Buka chat Cursor (mode Agent) di folder mana pun, salin **prompt lengkap** di bawah, isi bagian `<...>`, lalu kirim.
+Open a Cursor chat (Agent mode) in any folder, copy the **full prompt** below, fill in the `<...>` parts, and send it.
 
-#### Prompt lengkap (template)
+#### Full prompt (template)
 
 ```
-Pakai skill suiteschat-tutorial-video. Baca SKILL.md dan reference.md dari skill itu,
-lalu kerjakan seluruh alurnya dari awal sampai file mp4 jadi, tanpa berhenti di tengah
-kecuali ada yang memang tidak bisa kamu putuskan sendiri.
+Use the suiteschat-tutorial-video skill. Read SKILL.md and reference.md from that skill,
+then do the whole flow from start to finished mp4 file, without stopping halfway
+unless there is something you genuinely cannot decide on your own.
 
-TUJUAN
-Buat video tutorial fitur "<NAMA FITUR>" untuk SuitesChat dengan gaya yang sama persis seperti
-video "Reply Templates" (intro logo merah, kamera zoom, tap dots, highlight, subtitle karaoke
-per kata, voice-over ElevenLabs, musik dan SFX, outro splash app). Format vertikal 1080x1920,
-60fps, durasi sekitar <90-120> detik.
+GOAL
+Make a tutorial video for the feature "<FEATURE NAME>" for SuitesChat in exactly the same style as
+the "Reply Templates" video (red logo intro, zoom camera, tap dots, highlights, word-by-word karaoke
+subtitles, ElevenLabs voice-over, SFX, app splash outro). Vertical 1080x1920,
+60fps, about <90-120> seconds long.
 
-LANGKAH YANG HARUS DITUNJUKKAN (urut)
-1) <langkah 1, nama tombol persis seperti di layar>
-2) <langkah 2>
-3) <langkah 3, sebut teks yang diketik, mis. judul "..." pesan "...">
-... dst
+STEPS TO SHOW (in order)
+1) <step 1, button name exactly as on screen>
+2) <step 2>
+3) <step 3, state the text to type, e.g. title "..." message "...">
+... and so on
 
-MASALAH DI AWAL VIDEO (untuk opening)
-<satu atau dua kalimat masalah yang diselesaikan fitur ini, mis. "Pelanggan terus
-menanyakan hal yang sama, staff mengetik balasan yang sama berulang-ulang">
+THE PROBLEM AT THE START OF THE VIDEO (for the opening)
+<one or two sentences about the problem this feature solves, e.g. "Customers keep
+asking the same thing, staff type the same reply again and again">
 
-LINGKUNGAN
-- Simulator: <iPhone 18 Pro>, UDID <UDID>, sudah Booted, app sudah login dan ada di layar Conversations.
-- Bundle id app: <ai.ninjasuites.suiteschat.app atau yang lain>.
-- Data demo yang sudah ada: <kontak, pesan masuk, dst>.
-- Kalau ada data lain yang kamu butuhkan, tanyakan ke aku, jangan mengarang data pelanggan asli.
+ENVIRONMENT
+- Simulator: <iPhone 18 Pro>, UDID <UDID>, already Booted, app logged in and on the Conversations screen.
+- App bundle id: <ai.ninjasuites.suiteschat.app or another>.
+- Demo data that already exists: <contacts, incoming messages, etc.>.
+- If you need any other data, ask me; do not invent real customer data.
 
 VOICE-OVER
-- Bahasa Inggris, singkat, satu kalimat per langkah.
-- Voice ElevenLabs FGr8QGkaG37Ub1YI8tEG, model eleven_multilingual_v2.
-- Jangan generate ulang baris yang sama berulang kali (menghabiskan kredit).
+- English, short, one sentence per step.
+- ElevenLabs voice FGr8QGkaG37Ub1YI8tEG, model eleven_multilingual_v2.
+- Do not regenerate the same line over and over (it burns credits).
 
-BRANDING (opsional, hapus bagian ini kalau pakai logo dan merah SuitesChat)
-- Folder brand: <~/Desktop/brand berisi logo.png, wordmark.png>
-- Warna dasar: <#RRGGBB>
-(lihat "Kustomisasi intro" di README)
+BRANDING (optional, delete this section if using the SuitesChat logo and red)
+- Brand folder: <~/Desktop/brand containing logo.png, wordmark.png>
+- Base color: <#RRGGBB>
+(see "Customizing the intro" in the README)
 
 OUTPUT
-- Simpan hasil render ke ~/Movies/<nama-video>/ dengan nama slash-tutorial-60fps-v1.mp4 (dst. v2, v3 untuk revisi).
-- Setelah render, verifikasi dengan ffprobe (h264 60fps + aac, durasi) dan beri tahu aku path filenya
-  serta ringkasan: durasi, jumlah langkah, dan hal yang perlu aku cek manual.
-- Sebelum render final, tunjukkan contact sheet / snapshot frame agar aku bisa cek highlight dan caption.
+- Save the render to ~/Movies/<video-name>/ named slash-tutorial-60fps-v1.mp4 (then v2, v3 for revisions).
+- After rendering, verify with ffprobe (h264 60fps + aac, duration) and tell me the file path
+  plus a summary: duration, number of steps, and what I should check by hand.
+- Before the final render, show a contact sheet / frame snapshots so I can check the highlights and captions.
 
-ATURAN
-- Kerjakan di folder kerja (init_workdir.sh), jangan ubah file skill itu sendiri.
-- Jangan commit atau push apa pun.
-- Jangan pakai data pelanggan asli, nama dan nomor di video harus data demo.
-- Kalau rekaman gagal atau ada tap yang meleset, rekam ulang dan beri tahu aku.
+RULES
+- Work in the working folder (init_workdir.sh), do not modify the skill's own files.
+- Do not commit or push anything.
+- Do not use real customer data, names and numbers in the video must be demo data.
+- If the recording fails or a tap misses, re-record and tell me.
 ```
 
-#### Contoh yang sudah terisi (video Reply Templates)
+#### Filled-in example (Reply Templates video)
 
 ```
-Pakai skill suiteschat-tutorial-video. Baca SKILL.md dan reference.md dari skill itu,
-lalu kerjakan seluruh alurnya dari awal sampai file mp4 jadi, tanpa berhenti di tengah
-kecuali ada yang memang tidak bisa kamu putuskan sendiri.
+Use the suiteschat-tutorial-video skill. Read SKILL.md and reference.md from that skill,
+then do the whole flow from start to finished mp4 file, without stopping halfway
+unless there is something you genuinely cannot decide on your own.
 
-TUJUAN
-Buat video tutorial fitur "Reply Templates (balas dengan /)" untuk SuitesChat dengan gaya yang
-sama persis seperti video referensi di skill. Format vertikal 1080x1920, 60fps, durasi sekitar
-100 detik.
+GOAL
+Make a tutorial video for the feature "Reply Templates (reply with /)" for SuitesChat in exactly the
+same style as the reference video in the skill. Vertical 1080x1920, 60fps, about
+100 seconds long.
 
-LANGKAH YANG HARUS DITUNJUKKAN (urut)
-1) Dari Home, tap tab "Account"
-2) Buka "Saved Replies"
+STEPS TO SHOW (in order)
+1) From Home, tap the "Account" tab
+2) Open "Saved Replies"
 3) Tap "Add reply template"
-4) Isi Title "Payment not updated", Description "Reply when a customer's payment status has not
+4) Fill Title "Payment not updated", Description "Reply when a customer's payment status has not
    updated.", Short code "payment"
-5) Isi Message: "Hi " lalu tap variable {{contact.first_name}}, lanjut ketik ", thanks for reaching out.
+5) Fill Message: "Hi " then tap the variable {{contact.first_name}}, continue typing ", thanks for reaching out.
    We're checking your payment now. Status updates can take up to 24 hours, and we'll message you as
    soon as it's confirmed."
 6) Tap "Submit"
-7) Kembali ke tab "Conversations", buka chat "Sarah Mitchell"
-8) Ketik "/" lalu "pay", tap template "/payment", tap tombol kirim
+7) Go back to the "Conversations" tab, open the chat "Sarah Mitchell"
+8) Type "/" then "pay", tap the template "/payment", tap the send button
 
-MASALAH DI AWAL VIDEO
-Pelanggan terus menanyakan hal yang sama ("Is my payment still pending?"), dan staff mengetik
-balasan yang sama berulang-ulang.
+THE PROBLEM AT THE START OF THE VIDEO
+Customers keep asking the same thing ("Is my payment still pending?"), and staff type the same
+reply again and again.
 
-LINGKUNGAN
-- Simulator: iPhone 18 Pro, UDID B728AB13-970F-4EFE-9200-BEB5FF10F060, Booted, sudah login,
-  ada di layar Conversations.
-- Bundle id app: ai.ninjasuites.suiteschat.app
-- Data demo: kontak Sarah Mitchell dengan dua pesan masuk tentang invoice #INV-2041 dan pembayaran
-  yang masih pending, ditambah beberapa kontak lain di daftar.
+ENVIRONMENT
+- Simulator: iPhone 18 Pro, UDID B728AB13-970F-4EFE-9200-BEB5FF10F060, Booted, already logged in,
+  on the Conversations screen.
+- App bundle id: ai.ninjasuites.suiteschat.app
+- Demo data: contact Sarah Mitchell with two incoming messages about invoice #INV-2041 and a payment
+  that is still pending, plus a few other contacts in the list.
 
 VOICE-OVER
-- Bahasa Inggris, singkat, satu kalimat per langkah.
-- Voice ElevenLabs FGr8QGkaG37Ub1YI8tEG, model eleven_multilingual_v2.
-- Jangan generate ulang baris yang sama berulang kali.
+- English, short, one sentence per step.
+- ElevenLabs voice FGr8QGkaG37Ub1YI8tEG, model eleven_multilingual_v2.
+- Do not regenerate the same line over and over.
 
 OUTPUT
-- Simpan hasil render ke ~/Movies/reply-templates/ dengan nama slash-tutorial-60fps-v1.mp4.
-- Setelah render, verifikasi dengan ffprobe dan beri tahu path file dan ringkasannya.
-- Sebelum render final, tunjukkan contact sheet / snapshot frame.
+- Save the render to ~/Movies/reply-templates/ named slash-tutorial-60fps-v1.mp4.
+- After rendering, verify with ffprobe and tell me the file path and a summary.
+- Before the final render, show a contact sheet / frame snapshots.
 
-ATURAN
-- Kerjakan di folder kerja (init_workdir.sh), jangan ubah file skill itu sendiri.
-- Jangan commit atau push apa pun.
-- Jangan pakai data pelanggan asli.
-- Kalau rekaman gagal atau ada tap yang meleset, rekam ulang dan beri tahu aku.
+RULES
+- Work in the working folder (init_workdir.sh), do not modify the skill's own files.
+- Do not commit or push anything.
+- Do not use real customer data.
+- If the recording fails or a tap misses, re-record and tell me.
 ```
 
-Tips: makin spesifik teks tombol, teks yang diketik, dan data demo, makin sedikit revisi. Revisi cukup dengan kalimat biasa (lihat B5).
+Tip: the more specific the button text, typed text and demo data, the fewer revisions you need. Revisions are just plain sentences (see B5).
 
-#### Prompt revisi (contoh singkat)
+#### Revision prompt (short example)
 
 ```
-Pakai skill suiteschat-tutorial-video, lanjutkan dari folder kerja yang tadi.
-Revisi: <mis. highlight di detik 40 meleset ke bawah, narasi langkah 5 diganti menjadi "...",
-zoom saat menjelaskan field terlalu pelan>. Build ulang, render sebagai v2 di folder yang sama.
+Use the suiteschat-tutorial-video skill, continue from the working folder used before.
+Revision: <e.g. the highlight at second 40 is off to the bottom, change the narration of step 5 to "...",
+the zoom while explaining the field is too slow>. Rebuild and render as v2 in the same folder.
 ```
 
-### B4. Yang dikerjakan agent (urutan)
+### B4. What the agent does (in order)
 
-Kamu tidak perlu mengetik ini, tapi agar paham kalau ada yang macet:
+You do not need to type any of this, but it helps to know when something gets stuck:
 
-1. **Folder kerja**: `scripts/init_workdir.sh` membuat `/tmp/suiteschat-tutorial-<slug>` berisi salinan skrip, aset, dan proyek HyperFrames.
-2. **Menulis flow Maestro** dan narasi per langkah.
-3. **Merekam**: `scripts/record.sh` merekam simulator sambil Maestro menjalankan langkah, lalu `scripts/to_cfr.sh` mengubah rekaman ke 30fps konstan. Agent akan memeriksa frame hasil rekaman; kalau ada tap yang meleset, rekam ulang.
-4. **Voice-over**: satu file mp3 per baris narasi lewat ElevenLabs, lalu `scripts/transcribe_all.sh` mengambil waktu per kata (untuk subtitle karaoke).
-5. **Pemetaan waktu**: agent menyusun `segments.json` (potongan rekaman, kecepatan, tahan frame) dan menyesuaikan durasi dengan panjang suara.
-6. **Konten visual**: agent mengubah bagian konten di `gen.py` (caption, titik tap, posisi highlight, kartu penjelas).
-7. **Build dan cek**: `scripts/build_all.sh` lalu snapshot beberapa frame untuk diperiksa. Agent akan menunjukkan hasilnya.
-8. **Render**: `scripts/render.sh` merender 60fps (sekitar 5 menit), lalu memeriksa dengan `ffprobe`.
+1. **Working folder**: `scripts/init_workdir.sh` creates `/tmp/suiteschat-tutorial-<slug>` containing a copy of the scripts, the assets and the HyperFrames project.
+2. **Writes the Maestro flow** and the narration per step.
+3. **Records**: `scripts/record.sh` records the simulator while Maestro runs the steps, then `scripts/to_cfr.sh` converts the recording to constant 30fps. The agent checks frames of the recording; if a tap missed, it re-records.
+4. **Voice-over**: one mp3 per narration line through ElevenLabs, then `scripts/transcribe_all.sh` gets per-word timing (for the karaoke subtitles).
+5. **Timing map**: the agent writes `segments.json` (recording cuts, speed, frame holds) and fits the durations to the length of the voice.
+6. **Visual content**: the agent edits the content part of `gen.py` (captions, tap dots, highlight positions, explainer cards).
+7. **Build and check**: `scripts/build_all.sh`, then snapshots a few frames to inspect. The agent shows you the result.
+8. **Render**: `scripts/render.sh` renders 60fps (about 5 minutes), then checks with `ffprobe`.
 
-### B5. Review dan revisi
+### B5. Review and revise
 
-Tonton video penuh. Revisi bisa diminta dengan kalimat biasa, mis. "highlight di menit 0:40 meleset", "zoom terlalu pelan", "ganti kalimat narasi ke-5". Tiap revisi dirender sebagai versi baru (`v2`, `v3`, ...), jadi versi lama tidak hilang.
+Watch the full video. Revisions can be requested in plain sentences, e.g. "the highlight at 0:40 is off", "the zoom is too slow", "change the 5th narration sentence". Each revision is rendered as a new version (`v2`, `v3`, ...), so older versions are not lost.
 
 ---
 
-## Kustomisasi intro (cukup kasih PNG)
+## Customizing the intro (just provide PNGs)
 
-Konsep intro tetap sama: latar polos berwarna, komet jatuh ke tengah, flash + cincin + sinar + percikan, logo muncul lalu teks logo terbuka ke kanan dan menutup lagi. Setelah itu layar berwarna **mengecil menjadi layar HP** (seolah animasi tadi berjalan di dalam HP), logo terbang ke kanan atas menjadi ikon kecil, layar HP memudar menjadi app, lalu kamera zoom masuk. Di akhir video: lingkaran warna merek menutupi layar lalu logo muncul.
+The intro concept always stays the same: a plain colored background, a comet falls to the center, flash + ring + rays + sparks, the logo appears and the logo text opens to the right and closes again. After that the colored screen **shrinks into a phone screen** (as if the animation had been running inside the phone), the logo flies to the top right and becomes a small icon, the phone screen fades into the app, and the camera zooms in. At the end of the video: a circle in the brand color covers the screen and then the logo appears.
 
-**Yang perlu disiapkan hanya file PNG.** Warna, ukuran, dan posisi dihitung otomatis.
+**All you need to prepare are PNG files.** Colors, sizes and positions are calculated automatically.
 
-### Cara memberi logo ke agent (pilih salah satu)
+### How to give the logo to the agent (pick one)
 
-**Cara A, disarankan: lewat folder (paling pasti berhasil).** Simpan PNG di folder, lalu tulis lokasinya di prompt (contoh: `~/Desktop/brand`). Agent membaca file langsung dari disk.
+**Way A, recommended: through a folder (most reliable).** Save the PNGs in a folder and write its location in the prompt (example: `~/Desktop/brand`). The agent reads the files straight from disk.
 
-**Cara B: attach di chat Cursor.** Drag and drop `logo.png` (dan `wordmark.png`) ke kotak chat, lalu tulis di prompt: "logo terlampir, simpan ke folder kerja sebagai logo.png". Agent bisa melihat gambar yang di-attach, tetapi tidak selalu mendapat path file aslinya. Kalau agent bilang tidak menemukan file-nya, pakai Cara A. Jangan attach hasil screenshot atau JPG: logo harus **PNG transparan**, kalau tidak, latar putihnya ikut jadi bentuk logo.
+**Way B: attach in the Cursor chat.** Drag and drop `logo.png` (and `wordmark.png`) into the chat box and write in the prompt: "logo attached, save it to the working folder as logo.png". The agent can see attached images but does not always get the original file path. If the agent says it cannot find the file, use Way A. Do not attach screenshots or JPGs: the logo must be a **transparent PNG**, otherwise its white background becomes part of the logo shape.
 
-### Warna dasar (mengganti merah SuitesChat)
+### Base color (replacing SuitesChat red)
 
-Warna dasar menentukan: latar intro, glow di latar gelap sepanjang video, ikon kecil di kanan atas, lingkaran penutup di akhir, dan warna ubin "/" di kartu. Ada tiga cara menentukannya, urut dari prioritas tertinggi:
+The base color determines: the intro background, the glow on the dark background throughout the video, the small icon at the top right, the closing circle at the end, and the color of the "/" tile on the card. There are three ways to set it, in order of highest priority:
 
-1. **Tulis di prompt**, mis. `Warna dasar: #0A84FF` (hex 6 digit). Agent meneruskannya ke skrip (`--color '#0A84FF'`).
-2. **File `color.txt`** di folder brand berisi satu baris hex.
-3. **Kosongkan**: warna dideteksi otomatis dari logo (warna paling dominan yang jenuh). Hasilnya dicetak di terminal dan di snapshot; kalau kurang pas, pakai cara 1.
+1. **Write it in the prompt**, e.g. `Base color: #0A84FF` (6-digit hex). The agent passes it to the script (`--color '#0A84FF'`).
+2. **A `color.txt` file** in the brand folder containing one hex line.
+3. **Leave it empty**: the color is detected automatically from the logo (the most dominant saturated color). The result is printed in the terminal and shown in the snapshot; if it is not right, use way 1.
 
-Tips warna: pilih warna yang cukup gelap atau jenuh karena teks dan logo di atasnya putih (hindari kuning pucat atau abu muda). Jangan pakai hitam atau putih sebagai warna dasar.
+Color tip: pick a color that is dark or saturated enough, because the text and logo on top of it are white (avoid pale yellow or light gray). Do not use black or white as the base color.
 
-### Langkah (untuk siapa pun yang membuat video)
+### Steps (for anyone making a video)
 
-1. Buat satu folder, mis. `~/Desktop/brand`, dan isi:
+1. Create a folder, e.g. `~/Desktop/brand`, and fill it with:
 
-   | File | Wajib? | Isi |
+   | File | Required? | Contents |
    |---|---|---|
-   | `logo.png` | **wajib** | **simbol** logo saja (tanpa teks), PNG **transparan**, ideal tinggi 600 px ke atas |
-   | `wordmark.png` | opsional | **teks** logo, PNG transparan. Tanpa file ini intro hanya menampilkan simbol |
-   | `color.txt` | opsional | satu baris warna dasar, mis. `#0A84FF`. Boleh diganti dengan menulis warna di prompt |
-   | `outro.json` | opsional | Lottie untuk penutup. Tanpa file ini penutup = lingkaran warna dasar + logo |
+   | `logo.png` | **required** | the logo **symbol** only (no text), **transparent** PNG, ideally 600 px tall or more |
+   | `wordmark.png` | optional | the logo **text**, transparent PNG. Without this file the intro shows only the symbol |
+   | `color.txt` | optional | one line with the base color, e.g. `#0A84FF`. Can be replaced by writing the color in the prompt |
+   | `outro.json` | optional | a Lottie for the closing. Without this file the closing = base-color circle + logo |
 
-2. Di prompt ke agent, sebut lokasi folder itu **dan warna dasar** (lihat contoh prompt di bawah). Agent menjalankan:
+2. In the prompt to the agent, mention that folder's location **and the base color** (see the example prompts below). The agent runs:
    ```bash
    python3 ~/.cursor/skills/suiteschat-tutorial-video/scripts/make_brand_assets.py --brand-dir ~/Desktop/brand --color '#0A84FF'
    ```
-   (`--color` dihilangkan kalau warna diambil dari `color.txt` atau deteksi otomatis.) Skrip membuat aset intro, mengganti warna di `gen.py` folder kerja, dan memilih jenis penutup. Hasil `mark.png`, `mark_red.png`, `word.png` ditulis ke `hf/assets/`.
-3. Agent menjalankan `gen.py` dan menunjukkan snapshot intro (detik 0,3 sampai 3,6) dan penutup. Kalau warna kurang pas, beri tahu warna yang benar dan agent menjalankan ulang langkah 2.
+   (`--color` is omitted when the color comes from `color.txt` or auto-detection.) The script creates the intro assets, changes the colors in the working folder's `gen.py`, and picks the type of closing. The resulting `mark.png`, `mark_red.png`, `word.png` are written to `hf/assets/`.
+3. The agent runs `gen.py` and shows snapshots of the intro (seconds 0.3 to 3.6) and the closing. If the color is not right, tell it the correct color and the agent re-runs step 2.
 
-### Tips menyiapkan PNG
+### Tips for preparing the PNGs
 
-- Logo tampil sebagai **siluet satu warna** (putih saat intro, warna merek untuk ikon kecil), jadi logo multi-warna menjadi satu warna. Detail di dalam logo hanya terlihat kalau bagian itu **transparan (berlubang)**, bukan berwarna putih.
-- Pangkas ruang kosong di sekeliling logo (skrip juga memangkas otomatis).
-- Teks logo sebaiknya sudah dalam bentuk PNG (bukan font), tanpa tagline kecil kalau bisa, supaya tetap terbaca di video.
-- Pakai `--name "NamaApp"` sebagai ganti `wordmark.png` kalau tidak punya file teks logo (teks biasa dibuat otomatis).
-- Pastikan warna merek cukup terang agar putih terbaca di atasnya.
+- The logo is shown as a **single-color silhouette** (white in the intro, brand color for the small icon), so a multi-color logo becomes one color. Detail inside the logo is only visible if that part is **transparent (a hole)**, not white.
+- Trim the empty space around the logo (the script also trims automatically).
+- The logo text should already be a PNG (not a font), without a small tagline if possible, so it stays readable in the video.
+- Use `--name "AppName"` instead of `wordmark.png` if you do not have a logo text file (plain text is generated automatically).
+- Make sure the brand color is bright enough that white is readable on top of it.
 
-### Cara manual (kontrol penuh)
+### Manual way (full control)
 
-Semua pengaturan ada di blok `BRAND / INTRO CUSTOMISATION` di bagian paling atas `gen.py` (folder kerja):
+All settings are in the `BRAND / INTRO CUSTOMISATION` block at the very top of `gen.py` (in the working folder):
 
-| Variabel | Fungsi |
+| Variable | Purpose |
 |---|---|
-| `C_MAIN`, `C_LIGHT`, `C_DARK` | warna latar intro (gradien terang, utama, gelap) dan lingkaran penutup di akhir video |
-| `C_SOFT`, `C_KICK` | warna awal gradien ubin "/" di kartu dan teks kecil di atas judul kartu |
-| `C_RGB`, `C_DEEP_RGB` | warna glow di latar gelap sepanjang video, format `"r,g,b"` (utama dan versi lebih gelap) |
-| `MARK_W` | lebar simbol logo saat intro (px di kanvas 1080) |
-| `LS` | skala teks logo; jaga supaya tingginya sama dengan simbol (default 0,8155) |
-| `LOCK_CY` | posisi vertikal pusat logo (flash dan cincin ikut) |
-| `IC_W`, `IC_L`, `IC_T` | ukuran dan posisi ikon kecil di kanan atas setelah logo terbang |
+| `C_MAIN`, `C_LIGHT`, `C_DARK` | intro background colors (light gradient, main, dark) and the closing circle at the end of the video |
+| `C_SOFT`, `C_KICK` | start color of the "/" tile gradient on the card and the small text above the card title |
+| `C_RGB`, `C_DEEP_RGB` | glow color on the dark background throughout the video, as `"r,g,b"` (main and a darker version) |
+| `MARK_W` | width of the logo symbol during the intro (px on the 1080 canvas) |
+| `LS` | scale of the logo text; keep its height equal to the symbol (default 0.8155) |
+| `LOCK_CY` | vertical position of the logo center (flash and ring follow) |
+| `IC_W`, `IC_L`, `IC_T` | size and position of the small top-right icon after the logo flies |
+| `BGM_VOL` | background music volume (`0.0` = no music, the default) |
 
-Aset gambar di `hf/assets/` (timpa file-nya kalau tidak mau pakai skrip): `mark.png` simbol **putih**, `mark_red.png` simbol berwarna merek (rasio sama dengan `mark.png`), `word.png` teks **putih** dengan tinggi sama dengan simbol (287 px).
+Image assets in `hf/assets/` (overwrite the files if you prefer not to use the script): `mark.png` the **white** symbol, `mark_red.png` the symbol in the brand color (same ratio as `mark.png`), `word.png` the **white** text with the same height as the symbol (287 px).
 
-Parameter animasi yang masih bisa diubah tanpa mengubah konsep (di bagian `opening logo reveal` di `gen.py`): `FL` (detik jatuhnya komet/flash), `WR0` (kapan teks logo menutup), `SH0` dan `SH_D` (kapan layar mengecil ke dalam HP dan lamanya), `FLY0`/`FLY1` (logo terbang ke kanan atas), `CV0`/`CV1` (layar warna memudar jadi app), jumlah sinar `NR`, jumlah percikan (`range(22)`), sudut dan arah komet (`o-comet`). Panjang segmen `logo_open` di `segments.json` (3,4 detik) harus sedikit lebih panjang dari `FLY0` supaya daftar conversation mulai tepat setelah layar HP terbuka; kalau waktu di atas diubah, sesuaikan angka itu.
+Animation parameters that can still be changed without changing the concept (in the `opening logo reveal` section of `gen.py`): `FL` (second the comet lands/flashes), `WR0` (when the logo text closes), `SH0` and `SH_D` (when the screen shrinks into the phone and for how long), `FLY0`/`FLY1` (the logo flying to the top right), `CV0`/`CV1` (the colored screen fading into the app), the number of rays `NR`, the number of sparks (`range(22)`), the comet's angle and direction (`o-comet`). The length of the `logo_open` segment in `segments.json` (3.4 seconds) must be slightly longer than `FLY0` so the conversation list starts right after the phone screen opens; if the timings above are changed, adjust that number.
 
-### Penutup (outro)
+### Closing (outro)
 
-- **Tanpa `outro.json`** (default untuk merek lain): lingkaran warna merek menutupi layar, lalu logo (simbol putih + teks) muncul. File `splash.json` SuitesChat dipindah ke `splash.suiteschat.json` sehingga tidak ikut terpakai. Untuk kembali ke penutup SuitesChat, ganti namanya kembali jadi `splash.json` dan kembalikan warna merah di `gen.py`.
-- **Dengan `outro.json`**: Lottie itu diputar setelah lingkaran penutup. Samakan `C_MAIN` dengan warna latar Lottie. Kode mengasumsikan Lottie berdurasi 126 frame pada 60fps (`SPLASH_S = 126 / 60` dan `sp['op']` di `gen.py`); kalau beda, ubah dua angka itu.
+- **Without `outro.json`** (the default for other brands): a circle in the brand color covers the screen, then the logo (white symbol + text) appears. The SuitesChat `splash.json` file is moved to `splash.suiteschat.json` so it is not used. To go back to the SuitesChat closing, rename it back to `splash.json` and restore the red color in `gen.py`.
+- **With `outro.json`**: that Lottie plays after the closing circle. Make `C_MAIN` match the Lottie's background color. The code assumes the Lottie is 126 frames long at 60fps (`SPLASH_S = 126 / 60` and `sp['op']` in `gen.py`); if different, change those two numbers.
 
-### Hal yang tidak ikut berubah
+### What does not change
 
-Warna aksen caption (biru, kuning, hijau, merah "THE PROBLEM"), warna highlight, dan font tidak terikat merek; ubah di `gen.py` bagian `RED, BLUE, YEL, GRN` dan CSS kalau perlu. Musik latar **dimatikan secara default** (`BGM_VOL = 0.0` di blok konfigurasi `gen.py`; isi `0.15` untuk menyalakan `assets/bgm.mp3`). SFX intro (`sfx_logo.mp3`, `sfx_whoosh.mp3`) dan suara saat logo bergerak ke atas (`sfx_fly.mp3`) tetap dipakai; timpa file dengan nama yang sama untuk menggantinya.
+The caption accent colors (blue, yellow, green, red "THE PROBLEM"), the highlight color and the fonts are not tied to the brand; change them in `gen.py` under `RED, BLUE, YEL, GRN` and in the CSS if needed. Background music is **off by default** (`BGM_VOL = 0.0` in the config block of `gen.py`; set `0.15` to turn on `assets/bgm.mp3`). The intro SFX (`sfx_logo.mp3`, `sfx_whoosh.mp3`) and the sound when the logo moves up (`sfx_fly.mp3`) are still used; overwrite the file with the same name to replace them.
 
-### Contoh prompt untuk intro kustom
+### Example prompts for a custom intro
 
-Logo dari folder:
+Logo from a folder:
 ```
-Pakai skill suiteschat-tutorial-video. Seperti biasa, tapi pakai branding kustom:
-- Folder brand: ~/Desktop/brand (isi: logo.png, wordmark.png)
-- Warna dasar: #0A84FF (ganti merah SuitesChat di latar intro, glow, ikon kanan atas, dan penutup)
-Jalankan scripts/make_brand_assets.py dengan --brand-dir itu dan --color tersebut,
-tunjukkan snapshot intro (0.3 s sampai 3.6 s) dan penutup, dan tunggu persetujuanku sebelum render penuh.
-```
-
-Logo di-attach di chat (drag and drop file PNG ke kotak chat bersama prompt):
-```
-Pakai skill suiteschat-tutorial-video, dengan branding kustom. Logo (simbol) dan teks logo
-terlampir sebagai PNG transparan: simpan ke folder ~/Desktop/brand sebagai logo.png dan
-wordmark.png (kalau kamu tidak bisa mengakses file aslinya, bilang dan aku kirim path-nya).
-Warna dasar: #0A84FF. Lalu jalankan make_brand_assets.py dengan --brand-dir itu dan --color tersebut,
-tunjukkan snapshot intro dan penutup, dan tunggu persetujuanku sebelum render penuh.
+Use the suiteschat-tutorial-video skill. As usual, but with custom branding:
+- Brand folder: ~/Desktop/brand (contains: logo.png, wordmark.png)
+- Base color: #0A84FF (replaces SuitesChat red in the intro background, glow, top-right icon, and closing)
+Run scripts/make_brand_assets.py with that --brand-dir and that --color,
+show snapshots of the intro (0.3 s to 3.6 s) and the closing, and wait for my approval before the full render.
 ```
 
-Tanpa warna di prompt (warna dideteksi dari logo):
+Logo attached in the chat (drag and drop the PNG files into the chat box together with the prompt):
 ```
-Pakai skill suiteschat-tutorial-video dengan branding kustom dari ~/Desktop/brand.
-Deteksi warna dasar dari logo, sebutkan hasilnya, dan tunggu persetujuanku sebelum render penuh.
+Use the suiteschat-tutorial-video skill, with custom branding. The logo (symbol) and logo text
+are attached as transparent PNGs: save them to the folder ~/Desktop/brand as logo.png and
+wordmark.png (if you cannot access the original files, say so and I will send the path).
+Base color: #0A84FF. Then run make_brand_assets.py with that --brand-dir and that --color,
+show snapshots of the intro and the closing, and wait for my approval before the full render.
+```
+
+Without a color in the prompt (color detected from the logo):
+```
+Use the suiteschat-tutorial-video skill with custom branding from ~/Desktop/brand.
+Detect the base color from the logo, tell me the result, and wait for my approval before the full render.
 ```
 
 ---
 
-## Struktur repo
+## Repo structure
 
 ```
-SKILL.md              instruksi untuk agent (alur dan aturan)
-reference.md          format file, keputusan gaya, jebakan yang sudah pernah terjadi
-scripts/              init_workdir, record, to_cfr, transcribe_all, build_all, render, serta gen.py / build_master.py / mkcut.py / marks.py
-templates/            contoh segments/narration/patches dan flow Maestro (video Reply Templates)
-assets/               logo merah, lockup, musik latar (opsional), SFX (logo, whoosh, fly, notifikasi, tap), Lottie splash
-docs/                 preview video untuk README (preview.mp4, preview.gif, preview.jpg)
+SKILL.md              instructions for the agent (flow and rules)
+reference.md          file formats, style decisions, pitfalls that have already happened
+scripts/              init_workdir, record, to_cfr, transcribe_all, build_all, render, plus gen.py / build_master.py / mkcut.py / marks.py
+templates/            example segments/narration/patches and Maestro flows (Reply Templates video)
+assets/               red logo, lockup, background music (optional), SFX (logo, whoosh, fly, notification, tap), splash Lottie
+docs/                 preview video for the README (preview.mp4, preview.gif, preview.jpg)
 ```
 
 ---
 
 ## Troubleshooting
 
-| Masalah | Penyebab | Solusi |
+| Problem | Cause | Fix |
 |---|---|---|
-| `maestro: command not found` | PATH belum berisi `~/.maestro/bin` | Tambahkan ke `~/.zshrc`, buka terminal baru |
-| Maestro tidak menemukan device | Simulator belum Booted atau ada banyak device | `xcrun simctl list devices booted`; pakai `--device <UDID>` |
-| Flow gagal di tombol tertentu | Teks tombol di app beda dari flow | Cek teks persis di layar, ubah selector di `flows/main.yaml` |
-| App tidak terbuka / bundle id salah | `appId` di flow tidak sama dengan app terpasang | Ganti `appId` di semua `flows/*.yaml` (lihat A1) |
-| Video rekaman kosong atau pendek | Simulator tertutup / tidak aktif saat merekam | Biarkan jendela Simulator terbuka; jangan pindah device saat merekam |
-| Highlight meleset dari elemen | Waktu rekaman vs waktu aksi tidak dikalibrasi, atau `master.mp4` basi | Jalankan ulang `scripts/build_all.sh`; minta agent kalibrasi dengan frame tap |
-| Posisi list/bingkai bergeser | Device bukan 1206x2622 | Pakai iPhone Pro atau minta agent sesuaikan konstanta di `gen.py` / `mkcut.py` |
-| `Pillow` / `PIL` tidak ditemukan | Python berbeda yang dipakai | `python3 -m pip install Pillow` dengan python3 yang sama |
-| Voice-over gagal dibuat | MCP ElevenLabs belum terhubung / kredit habis | Cek A4; jangan jalankan ulang baris yang sama berulang (menghabiskan kredit) |
-| `hyperframes check` error | Overlap tween / elemen tak terlihat | Baca pesan error, minta agent memperbaiki `gen.py`; lihat bagian Pitfalls di `reference.md` |
-| Render sangat lama atau mati | Mac sleep / RAM habis | Tutup aplikasi berat, pastikan Mac tidak sleep, jalankan ulang `render.sh` |
-| Suara musik terlalu keras / pelan | Volume di `gen.py` | Minta agent ubah `data-volume` untuk SFX, atau `BGM_VOL` kalau musik latar dinyalakan |
+| `maestro: command not found` | PATH does not contain `~/.maestro/bin` | Add it to `~/.zshrc`, open a new terminal |
+| Maestro cannot find the device | Simulator is not Booted or there are several devices | `xcrun simctl list devices booted`; use `--device <UDID>` |
+| Flow fails at a certain button | Button text in the app differs from the flow | Check the exact text on screen, change the selector in `flows/main.yaml` |
+| App does not open / wrong bundle id | `appId` in the flow does not match the installed app | Change `appId` in every `flows/*.yaml` (see A1) |
+| Recording is empty or short | Simulator was closed / inactive while recording | Keep the Simulator window open; do not switch devices while recording |
+| Highlight is off the element | Recording time vs action time is not calibrated, or `master.mp4` is stale | Re-run `scripts/build_all.sh`; ask the agent to calibrate with the tap frame |
+| List/frame position is shifted | Device is not 1206x2622 | Use a Pro iPhone or ask the agent to adjust the constants in `gen.py` / `mkcut.py` |
+| `Pillow` / `PIL` not found | A different Python is being used | `python3 -m pip install Pillow` with the same python3 |
+| Voice-over fails to generate | ElevenLabs MCP not connected / credits used up | Check A4; do not re-run the same line repeatedly (it burns credits) |
+| `hyperframes check` error | Overlapping tween / invisible element | Read the error message, ask the agent to fix `gen.py`; see the Pitfalls section in `reference.md` |
+| Render is very slow or dies | Mac sleeping / out of RAM | Close heavy apps, make sure the Mac does not sleep, re-run `render.sh` |
+| Audio too loud / too quiet | Volume in `gen.py` | Ask the agent to change `data-volume` for the SFX, or `BGM_VOL` if background music is on |
 
-## Batasan
+## Limitations
 
-- Hanya iOS Simulator. Android butuh skrip rekam dan konstanta bingkai berbeda.
-- Selector di `templates/flows/` untuk layar Reply Templates; fitur lain butuh selector baru.
-- SFX notifikasi adalah nada orisinal, bukan nada WhatsApp (hak cipta).
-- Voice-over memakai kredit ElevenLabs; render memakai CPU/RAM cukup besar.
+- iOS Simulator only. Android needs a different recording script and frame constants.
+- The selectors in `templates/flows/` are for the Reply Templates screens; other features need new selectors.
+- The notification SFX is an original tone, not the WhatsApp tone (copyright).
+- Voice-over uses ElevenLabs credits; rendering uses quite a lot of CPU/RAM.
